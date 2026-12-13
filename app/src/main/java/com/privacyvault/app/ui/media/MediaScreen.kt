@@ -11,8 +11,10 @@ import java.io.File
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +37,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
@@ -44,8 +48,10 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.SelectAll
 import androidx.compose.material.icons.filled.Star
@@ -62,6 +68,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -79,6 +86,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -128,11 +136,16 @@ fun FileBrowserScreen(vm: FilesViewModel, title: String, onBack: () -> Unit, onO
     val pending by vm.pendingOriginals.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var sortMenu by remember { mutableStateOf(false) }
+    var importMenu by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<VaultItem?>(null) }
     var renaming by remember { mutableStateOf<VaultItem?>(null) }
     val selecting = selected.isNotEmpty()
 
     val picker = rememberLauncherForActivityResult(OpenMultipleWithWrite()) { uris -> vm.importUris(uris) }
+    // Gallery-style picker (photo grid with albums) instead of the Files app
+    val galleryPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+        vm.importUris(uris)
+    }
     MessageEffect(message, snackbar, if (canUndo) "Undo" else null, { vm.undo() }) { vm.clearMessage() }
     BackHandler(enabled = selecting) { vm.clearSelection() }
 
@@ -186,6 +199,39 @@ fun FileBrowserScreen(vm: FilesViewModel, title: String, onBack: () -> Unit, onO
         else detail = item
     }
 
+    // ---- Import chooser: bottom sheet with Gallery / Files ----
+    if (importMenu) {
+        ModalBottomSheet(onDismissRequest = { importMenu = false }) {
+            Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+                Text(
+                    "Import from",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+                ImportSourceRow(
+                    icon = Icons.Filled.PhotoLibrary,
+                    title = "Gallery",
+                    subtitle = "Photos & videos, album wise"
+                ) {
+                    importMenu = false
+                    ctx.armGuard()
+                    galleryPicker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)
+                    )
+                }
+                ImportSourceRow(
+                    icon = Icons.Filled.Folder,
+                    title = "Files",
+                    subtitle = "Browse folders, Downloads, SD card"
+                ) {
+                    importMenu = false
+                    ctx.armGuard()
+                    picker.launch(arrayOf("image/*", "video/*"))
+                }
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             if (selecting) {
@@ -230,8 +276,12 @@ fun FileBrowserScreen(vm: FilesViewModel, title: String, onBack: () -> Unit, onO
             if (!selecting) {
                 ExtendedFloatingActionButton(
                     onClick = {
-                        ctx.armGuard()
-                        picker.launch(if (vm.isMedia) arrayOf("image/*", "video/*") else arrayOf("*/*"))
+                        if (vm.isMedia) {
+                            importMenu = true
+                        } else {
+                            ctx.armGuard()
+                            picker.launch(arrayOf("*/*"))
+                        }
                     },
                     icon = { Icon(Icons.Filled.Add, null) },
                     text = { Text(if (vm.isMedia) "Import" else "Add files") }
@@ -405,6 +455,26 @@ private fun ActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
     ListItem(
         leadingContent = { Icon(icon, null) },
         headlineContent = { Text(label) },
+        modifier = Modifier.clickable(onClick = onClick)
+    )
+}
+
+@Composable
+private fun ImportSourceRow(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
+    ListItem(
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            }
+        },
+        headlineContent = { Text(title, style = MaterialTheme.typography.titleMedium) },
+        supportingContent = { Text(subtitle) },
         modifier = Modifier.clickable(onClick = onClick)
     )
 }
