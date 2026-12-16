@@ -2,7 +2,7 @@
 
 **Effective date:** December 16, 2026
 **App:** Hidex (Android)
-**Developer:** [Mayank Soni] (GitHub: [mayanksoni27](https://github.com/mayanksoni27))
+**Developer:** Mayank Soni (GitHub: [mayanksoni27](https://github.com/mayanksoni27))
 **Contact:** hello.mayanksoni@gmail.com
 
 ## In short
