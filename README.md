@@ -1,4 +1,4 @@
-# 🔐 Privacy Vault
+# 🔐 Hidex App
 
 **An encrypted vault for Android** that hides your photos, videos, documents, contacts, notes and links behind a PIN, fingerprint, or even a working calculator. Everything is encrypted on your phone. There are no ads, no accounts and no analytics.
 
