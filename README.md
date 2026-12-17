@@ -11,7 +11,7 @@
 
 | Lock screen | Dashboard | Settings | Choose your app icon |
 |:--:|:--:|:--:|:--:|
-| <img src="screenshots/lock.png" width="200" height="427"> | <img src="screenshots/dashboard.png" width="200" height="427"> | <img src="screenshots/setting.png" width="200" height="427"> | <img src="screenshots/icon_picker.png" width="200" height="427"> |
+| <img src="screenshots/lock.png" width="200"> | <img src="screenshots/dashboard.png" width="200"> | <img src="screenshots/setting.png" width="200"> | <img src="screenshots/icon_picker.png" width="200"> |
 | PIN keypad (4–6 digits) with fingerprint / face unlock and a *Forgot PIN?* option. | Everything in one place: photos & videos, documents, contacts, secure notes and a Bin that empties itself after 30 days. | Biometric unlock, decoy vault PIN, auto-lock, shake to lock, block screenshots, intruder selfie and intruder logs. | Pick one of 8 looks (or hide the icon) and preview it on a home screen before applying. |
 
 ## ✨ What it can do
