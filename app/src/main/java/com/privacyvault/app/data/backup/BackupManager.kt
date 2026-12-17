@@ -16,6 +16,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -24,7 +26,7 @@ import java.util.zip.ZipOutputStream
 /**
  * Encrypted, portable backups (.pvbackup) of the REAL vault (the decoy vault is never included).
  * Everything is decrypted from this phone's keys and re-encrypted with a key derived from the user's backup password,
- * so the file can be restored on any phone. Save it anywhere through the system file picker, including Google Drive.
+ * so the file can be restored on any phone. It can be saved to a phone folder, to Google Drive, or shared as a file.
  */
 class BackupManager(
     private val context: Context,
@@ -230,6 +232,24 @@ class BackupManager(
             val missing = (metas.size - restored - skipped).coerceAtLeast(0)
             RestoreResult(restored, notesAdded, contactsAdded, linksAdded, skipped, missing)
         }
+
+    /**
+     * Reads a finished backup file back with the password and checks every encrypted chunk, without touching the vault.
+     * Throws (WrongPasswordException, TruncatedBackupException, ...) if the file would not restore.
+     */
+    suspend fun verify(file: File, password: CharArray) = withContext(Dispatchers.IO) {
+        FileInputStream(file).use { raw ->
+            ZipInputStream(DecryptingInputStream(raw, password)).use { zip ->
+                val first = zip.nextEntry ?: throw NotABackupException()
+                if (first.name != "manifest.json") throw NotABackupException()
+                zip.readBytes()
+                val buf = ByteArray(64 * 1024)
+                while (zip.nextEntry != null) {
+                    while (zip.read(buf) >= 0) { /* authenticated while reading */ }
+                }
+            }
+        }
+    }
 
     companion object {
         private val ID_REGEX = Regex("^[0-9a-fA-F-]{8,64}$")

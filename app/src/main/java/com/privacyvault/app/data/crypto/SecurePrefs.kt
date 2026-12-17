@@ -88,6 +88,35 @@ class SecurePrefs(context: Context) {
         _lastBackup.value = t
     }
 
+    // ---- backup destinations: where "Backup now" saves the file ----
+    private val _backupFolder = MutableStateFlow<String?>(prefs.getString("backup_folder", null))
+    val backupFolder: StateFlow<String?> = _backupFolder.asStateFlow()
+    fun setBackupFolder(uri: String?) {
+        prefs.edit().apply { if (uri == null) remove("backup_folder") else putString("backup_folder", uri) }.apply()
+        _backupFolder.value = uri
+    }
+
+    private val _backupToFolder = MutableStateFlow(prefs.getBoolean("backup_to_folder", false))
+    val backupToFolder: StateFlow<Boolean> = _backupToFolder.asStateFlow()
+    fun setBackupToFolder(on: Boolean) {
+        prefs.edit().putBoolean("backup_to_folder", on).apply()
+        _backupToFolder.value = on
+    }
+
+    private val _backupToDrive = MutableStateFlow(prefs.getBoolean("backup_to_drive", false))
+    val backupToDrive: StateFlow<Boolean> = _backupToDrive.asStateFlow()
+    fun setBackupToDrive(on: Boolean) {
+        prefs.edit().putBoolean("backup_to_drive", on).apply()
+        _backupToDrive.value = on
+    }
+
+    private val _backupToShare = MutableStateFlow(prefs.getBoolean("backup_to_share", true))
+    val backupToShare: StateFlow<Boolean> = _backupToShare.asStateFlow()
+    fun setBackupToShare(on: Boolean) {
+        prefs.edit().putBoolean("backup_to_share", on).apply()
+        _backupToShare.value = on
+    }
+
     // ---- view modes (grid / list) ----
     private fun intFlow(key: String, def: Int) = MutableStateFlow(prefs.getInt(key, def))
     private fun putInt(flow: MutableStateFlow<Int>, key: String, v: Int) {

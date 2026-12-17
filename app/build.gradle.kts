@@ -13,8 +13,8 @@ android {
         applicationId = "com.privacyvault.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.5.1"
+        versionCode = 7
+        versionName = "1.6"
     }
 
     // Release signing: the keystore comes from GitHub Secrets (see README). Without it we fall back to the debug key,
@@ -66,6 +66,8 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
+    // Optional Google Drive backup (Google sign-in / Drive consent only; no Drive SDK, the upload uses plain HTTPS)
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
     implementation("androidx.navigation:navigation-compose:2.7.7")
 
     implementation("androidx.room:room-runtime:2.6.1")

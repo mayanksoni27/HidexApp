@@ -48,7 +48,7 @@ A private folder (right below the Bin) for your own entries: developer name, **U
 **🗑 Bin** – deleted items stay for 30 days, then disappear. Restore one or all at any time.
 
 **☁ Backup & restore**
-Make one **encrypted backup file** (AES-256, password you choose) containing all files, notes, contacts and links. Save it anywhere the system file picker allows, including **Google Drive**, so it is tied to your Google account while Google only ever sees an unreadable file. Restore on any phone; restoring twice never creates duplicates.
+One **encrypted backup file** (AES-256, password you choose) with all files, notes, contacts and links. Save it to a **phone folder** (also works with cloud-synced folders), to **your own Google Drive** (a private Hidex folder only the app can open) and/or **share it as a file** (PC, SD card, Telegram, email). Every backup is read back and checked before it is saved. Restore on any phone; restoring twice never creates duplicates.
 
 **⬆ App updates**
 *Settings → App updates* checks GitHub for a newer release and opens the download.
@@ -83,5 +83,5 @@ Kotlin · Jetpack Compose (Material 3, Material You) · MVVM + clean layers · R
 1. Release page se `app-release.apk` download karo aur install karo.
 2. Pehli baar PIN + security question set karo.
 3. Photos / videos / files import karo, original delete karne ka option aayega.
-4. **Settings → Backup & restore** se Google Drive par encrypted backup rakho.
+4. **Settings → Backup & restore** me phone folder, Google Drive ya share file, jahan chaho wahan encrypted backup rakho.
 5. Naya version aaye to **Settings → App updates** se check karo. Purana app delete karne ki zarurat nahi.

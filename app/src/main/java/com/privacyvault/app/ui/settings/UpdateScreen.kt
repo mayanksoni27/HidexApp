@@ -5,6 +5,12 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import com.privacyvault.app.ui.components.HeroCard
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -63,18 +69,20 @@ fun UpdateScreen(onBack: () -> Unit) {
             Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Card(
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.SystemUpdate, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                    Column(Modifier.padding(start = 14.dp)) {
-                        Text("Hidex", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text("Installed version: ${vm.currentVersion}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            HeroCard(
+                icon = Icons.Filled.SystemUpdate,
+                title = "Hidex",
+                subtitle = "Installed version ${vm.currentVersion}",
+                footer = {
+                    val line = when (val st = state) {
+                        UpdateState.Idle -> "Not checked yet. Tap Check for updates."
+                        UpdateState.Checking -> "Checking for a newer version…"
+                        is UpdateState.Failed -> "Could not check. See the message below."
+                        is UpdateState.Done -> if (st.info.newer) "New version ${st.info.tag} is available" else "You are on the latest version"
                     }
+                    Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
-            }
+            )
 
             when (val s = state) {
                 UpdateState.Idle -> Text("Tap the button to see if a newer version has been published.", style = MaterialTheme.typography.bodyMedium)
@@ -120,19 +128,38 @@ fun UpdateScreen(onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) { Text(if (state is UpdateState.Done) "Check again" else "Check for updates") }
 
-            Text("How updating keeps your data", style = MaterialTheme.typography.titleMedium)
+            Text("Updating is safe for your data", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            UpdateStep("1", "Tap Check for updates. If a newer version exists, tap Download update.")
+            UpdateStep("2", "Open the downloaded file. Android shows Update (not Install). Tap it.")
+            UpdateStep("3", "Your photos, files, notes, contacts and settings stay exactly as they were.")
             Text(
-                "Download the new APK and open it. Android shows \"Update\" instead of \"Install\" and keeps all your photos, files, notes and settings. " +
-                    "This works because every release from version 1.3 onward is signed with the same key. " +
-                    "(Updating from a debug build, or from a version older than 1.3, needs one reinstall.)\n\n" +
-                    "Tip: make a backup before big updates.",
+                "This works because every release from version 1.3 onward is signed with the same key. " +
+                    "Only a debug build, or a version older than 1.3, needs a one-time reinstall. Back up first in that case.",
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
-                "Privacy: checking sends one request to api.github.com for the latest release of ${UpdateChecker.REPO}. " +
-                    "No personal data, vault data or identifiers are sent, and nothing is checked automatically in the background.",
+                "Tip: before a big update, make a backup in Settings > Backup & restore.",
+                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium
+            )
+            Text(
+                "Privacy: checking sends a single request to api.github.com asking for the latest release of ${UpdateChecker.REPO}. " +
+                    "No personal data, vault data or device identifiers are sent. Hidex never checks in the background; " +
+                    "it only checks when you tap the button.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+    }
+}
+
+@Composable
+private fun UpdateStep(number: String, text: String) {
+    Row(verticalAlignment = Alignment.Top) {
+        Box(
+            Modifier.size(26.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(number, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        }
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 12.dp, top = 2.dp))
     }
 }
