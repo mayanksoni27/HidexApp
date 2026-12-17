@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hidex – Encrypted private vault for Android</title>
+<meta name="description" content="Hidex hides your photos, videos, files, contacts, notes and links behind a PIN, fingerprint or a working calculator. Encrypted on your phone. No ads, no accounts, no analytics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12141a;--panel:#1b1f2b;--line:#2c3244;--text:#e9ebf2;--mute:#9aa1b5;--accent:#8c98ff;--lcd:#cfe3b4;--lcdink:#1f2a14;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font:700 22px "Bricolage Grotesque",sans-serif;color:var(--text);text-decoration:none}
+nav a{margin-left:20px;color:var(--mute);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--text)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:48px 0 72px}
+.hero h1{font-size:clamp(36px,6vw,62px);font-weight:700;letter-spacing:-.02em}
+.hero p.lead{font-size:19px;color:var(--mute);max-width:34em;margin:18px 0 28px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-block;padding:14px 24px;border-radius:12px;background:var(--accent);color:#10132a;font-weight:700;text-decoration:none}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
+.meta{margin-top:14px;font-size:14px;color:var(--mute)}
+/* calculator demo */
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;max-width:340px;margin-left:auto;width:100%}
+.lcd{background:var(--lcd);color:var(--lcdink);border-radius:12px;padding:12px 16px;text-align:right;min-height:84px;display:flex;flex-direction:column;justify-content:flex-end;font-family:ui-monospace,Consolas,monospace}
+.lcd small{font-size:13px;opacity:.75;min-height:18px}
+.lcd output{font-size:34px;font-weight:700;overflow:hidden;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.keys button{font:600 20px system-ui;padding:13px 0;border-radius:12px;border:0;background:#262c3d;color:var(--text);cursor:pointer}
+.keys button:hover{background:#2f364b}
+.keys .op{background:#343c57}
+.keys .eq{background:var(--accent);color:#10132a}
+.hint{font-size:13px;color:var(--mute);text-align:center;margin:12px 0 0}
+.hint b{color:var(--text)}
+section{padding:64px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
+section>.wrap>p.sub{color:var(--mute);max-width:40em;margin:0 0 36px}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
+.feat div{padding:18px 0;border-bottom:1px solid var(--line)}
+.feat h3{font-size:20px;margin-bottom:6px}
+.feat p{margin:0;color:var(--mute);font-size:15px}
+.shots{display:flex;gap:16px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x mandatory}
+.shots figure{margin:0;flex:0 0 230px;scroll-snap-align:start}
+.shots img{width:100%;border-radius:16px;border:1px solid var(--line);display:block;background:var(--panel);aspect-ratio:9/19}
+.shots figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{width:30%;font-weight:600}
+td{color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:40px}
+ol{padding-left:20px;margin:0}
+ol li{margin-bottom:10px;color:var(--mute)}
+ol li b{color:var(--text)}
+.note{background:var(--panel);border-left:4px solid var(--accent);padding:14px 18px;border-radius:8px;color:var(--mute);margin-top:28px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mute);font-size:14px}
+footer a{margin-right:18px}
+@media(max-width:800px){.hero{grid-template-columns:1fr;gap:36px}.calc{margin:0 auto}.feat,.steps{grid-template-columns:1fr}nav a:nth-child(n+3){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="#">Hidex</a>
+  <nav><a href="#features">Features</a><a href="#screens">Screenshots</a><a href="#security">Security</a><a href="#install">Install</a></nav>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Your private vault looks like a calculator.</h1>
+    <p class="lead">Hidex hides your photos, videos, files, contacts, notes and links behind a PIN, your fingerprint or a working calculator. Everything is encrypted on your phone. No ads, no accounts, no analytics.</p>
+    <div class="btns">
+      <a class="btn" id="dl" href="https://github.com/mayanksoni27/HidexApp/releases/latest/download/app-release.apk">Download APK</a>
+      <a class="btn alt" href="https://github.com/mayanksoni27/HidexApp">View on GitHub</a>
+    </div>
+    <p class="meta" id="meta">Free for Android 8.0 and above. Latest release on GitHub.</p>
+  </div>
+  <div>
+    <div class="calc" aria-label="Calculator demo">
+      <div class="lcd"><small id="hist"></small><output id="out" aria-live="polite">0</output></div>
+      <div class="keys" id="keys"></div>
+      <p class="hint">Try it: type <b>1234</b> and press <b>=</b></p>
+    </div>
+  </div>
+</div>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2>Everything you want to keep private</h2>
+  <p class="sub">One app for your photos, videos, documents, contacts, notes and links, all locked together.</p>
+  <div class="feat">
+    <div><h3>Calculator disguise</h3><p>A real scientific calculator with history and memory. Enter your PIN and press = to open the vault.</p></div>
+    <div><h3>8 app icons</h3><p>Hidex, Calculator, Notes, Clock, Weather, Compass, Files, or Hidden. Preview it on a home screen before you apply.</p></div>
+    <div><h3>Photos and videos</h3><p>Private camera, grid or list view, favorites, sorting, bulk export. Photo editor with crop, rotate, filters and adjustments.</p></div>
+    <div><h3>Video player</h3><p>Speed 0.25x to 3x, rotate, zoom, loop, mute, double-tap to skip 10 seconds, brightness and volume swipes, control lock.</p></div>
+    <div><h3>Documents, contacts and notes</h3><p>Hide any file type, import private contacts, write encrypted notes with colors, pins and checklists.</p></div>
+    <div><h3>Links folder</h3><p>Keep a UPI ID, website, Telegram, phone, email or any text in a private folder.</p></div>
+    <div><h3>Decoy vault</h3><p>A second PIN opens an empty dummy vault, so your real files stay hidden.</p></div>
+    <div><h3>Intruder selfie</h3><p>After 3 wrong PINs, Hidex quietly takes a front-camera photo.</p></div>
+    <div><h3>Shake to lock and auto-lock</h3><p>Shake your phone to lock instantly. Auto-lock when minimized: immediately, 15 s, 30 s, 1 min or 5 min.</p></div>
+    <div><h3>Bin and encrypted backup</h3><p>Deleted items stay 30 days and can be restored. Back up to a folder, your own Google Drive or share the file.</p></div>
+  </div>
+</div></section>
+
+<section id="screens"><div class="wrap">
+  <h2>Screenshots</h2>
+  <p class="sub">Dashboard, video player, calculator disguise and the icon picker.</p>
+  <div class="shots">
+    <figure><img loading="lazy" alt="Dashboard with photos, documents, contacts, notes and links" src="https://raw.githubusercontent.com/mayanksoni27/HidexApp/main/screenshots/dashboard.png"><figcaption>Dashboard</figcaption></figure>
+    <figure><img loading="lazy" alt="Video player with speed and rotate controls" src="https://raw.githubusercontent.com/mayanksoni27/HidexApp/main/screenshots/video_player.png"><figcaption>Video player</figcaption></figure>
+    <figure><img loading="lazy" alt="Scientific calculator that opens the vault" src="https://raw.githubusercontent.com/mayanksoni27/HidexApp/main/screenshots/calculator.png"><figcaption>Calculator disguise</figcaption></figure>
+    <figure><img loading="lazy" alt="App icon picker with home screen preview" src="https://raw.githubusercontent.com/mayanksoni27/HidexApp/main/screenshots/icon_picker.png"><figcaption>Choose your app icon</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="security"><div class="wrap">
+  <h2>How your data is protected</h2>
+  <p class="sub">Everything stays on your phone. Only the manual “Check for updates” button uses the internet, with one request to the public GitHub API. No personal data is sent.</p>
+  <div class="tw"><table>
+    <tr><th>Files, photos, videos</th><td>AES-256-GCM encryption (AndroidX EncryptedFile)</td></tr>
+    <tr><th>Names, notes, contacts, links</th><td>AES-256-GCM with a non-exportable Android Keystore key</td></tr>
+    <tr><th>PIN and answers</th><td>Salted PBKDF2-HMAC-SHA256 in EncryptedSharedPreferences</td></tr>
+    <tr><th>Backups</th><td>AES-256-GCM, key from your password (PBKDF2, 150,000 rounds), every 256 KB chunk authenticated</td></tr>
+    <tr><th>Screenshots</th><td>Blocked by default, and the recent-apps preview is hidden</td></tr>
+  </table></div>
+  <p class="note">If you lose your phone or reinstall Hidex without a backup, the data cannot be recovered. Make a backup first. The Hidden icon opens with the dialer code <b>*#*#7777#*#*</b>, which some phones block, so test it first.</p>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2>Install and update</h2>
+  <p class="sub">Updates install over the old app and keep your vault, settings and files.</p>
+  <div class="steps">
+    <div><h3 style="margin-bottom:12px">English</h3><ol>
+      <li><b>Download</b> app-release.apk with the button above.</li>
+      <li>Allow <b>Install unknown apps</b> when Android asks.</li>
+      <li>Open Hidex, set a <b>PIN</b> and a security question.</li>
+      <li>Import your files. You can delete the originals after import.</li>
+      <li>Go to <b>Settings → Backup and restore</b> and save an encrypted backup.</li>
+      <li>For a new version, use <b>Settings → App updates</b> or download from this page.</li>
+    </ol></div>
+    <div><h3 style="margin-bottom:12px">Hinglish</h3><ol>
+      <li>Upar wale button se <b>app-release.apk</b> download karo.</li>
+      <li>Android pooche to <b>Install unknown apps</b> allow karo.</li>
+      <li>App kholo, <b>PIN</b> aur security question set karo.</li>
+      <li>Photos, videos aur files import karo.</li>
+      <li><b>Settings → Backup and restore</b> mein encrypted backup rakho.</li>
+      <li>Naya version aaye to <b>Settings → App updates</b> se check karo. Purana app delete mat karo.</li>
+    </ol></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <p><a href="https://github.com/mayanksoni27/HidexApp/releases/latest">All releases</a><a href="https://github.com/mayanksoni27/HidexApp">Source code</a><a href="https://github.com/mayanksoni27/HidexApp/blob/main/PRIVACY.md">Privacy policy</a><a href="https://github.com/mayanksoni27/HidexApp/issues">Report a problem</a></p>
+  <p>Made by <a href="https://mayanksoni27.github.io">Mayank</a>.</p>
+</div></footer>
+
+<script>
+// latest release info
+(function(){
+  var dl=document.getElementById('dl'),meta=document.getElementById('meta');
+  fetch('https://api.github.com/repos/mayanksoni27/HidexApp/releases/latest')
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){
+      var a=(d.assets||[]).filter(function(x){return /\.apk$/i.test(x.name)})[0];
+      if(a)dl.href=a.browser_download_url;
+      var parts=[d.tag_name||d.name];
+      if(d.published_at)parts.push(new Date(d.published_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}));
+      if(a)parts.push((a.size/1048576).toFixed(1)+' MB');
+      if(parts[0])meta.textContent='Latest: '+parts.join(', ')+'. Free for Android 8.0 and above.';
+    }).catch(function(){});
+})();
+// calculator demo
+(function(){
+  var out=document.getElementById('out'),hist=document.getElementById('hist'),keys=document.getElementById('keys');
+  var layout=['AC','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='];
+  var cur='',locked=true;
+  function show(){out.textContent=cur||'0'}
+  layout.forEach(function(k){
+    var b=document.createElement('button');b.type='button';b.textContent=k;
+    if('÷×−+'.indexOf(k)>-1)b.className='op';if(k==='=')b.className='eq';
+    b.onclick=function(){press(k)};keys.appendChild(b);
+  });
+  function press(k){
+    if(k==='AC'){cur='';hist.textContent='';}
+    else if(k==='⌫'){cur=cur.slice(0,-1);}
+    else if(k==='='){
+      if(cur==='1234'){hist.textContent='PIN accepted';cur='Vault open';out.textContent=cur;setTimeout(function(){cur='';hist.textContent='';show()},2200);return;}
+      try{
+        var e=cur.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');
+        if(/^[0-9+\-*\/().\s]+$/.test(e)&&e){var r=Function('"use strict";return ('+e+')')();hist.textContent=cur+' =';cur=String(+r.toFixed(10));}
+      }catch(x){hist.textContent='Error';cur='';}
+    } else {if(cur.length<14)cur+=k;}
+    show();
+  }
+})();
+</script>
+</body>
+</html>
