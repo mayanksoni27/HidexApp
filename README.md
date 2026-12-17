@@ -9,12 +9,10 @@
 
 ## 📸 Screenshots
 
-> These images are UI previews that illustrate each screen. Replace the files in [`screenshots/`](screenshots) with real phone screenshots any time (same file names). To take them, turn off **Settings → Block screenshots** first.
-
-| Dashboard | Video player | Calculator disguise | Choose your app icon |
+| Lock screen | Dashboard | Settings | Choose your app icon |
 |:--:|:--:|:--:|:--:|
-| <img src="screenshots/dashboard.png" width="200"> | <img src="screenshots/video_player.png" width="200"> | <img src="screenshots/calculator.png" width="200"> | <img src="screenshots/icon_picker.png" width="200"> |
-| Everything in one place: photos & videos, documents, contacts, notes, links and a Bin that empties itself after 30 days. | Speed 0.25x–3x, rotate, aspect/zoom, loop, mute, brightness & volume swipes, ±10 s, previous/next, control lock. | A real scientific calculator with history and memory. Type your PIN and press **=** to open the vault. | Pick one of 6 disguises (or hide the icon) and preview it on a home screen before applying. |
+| <img src="screenshots/lock.png" width="200"> | <img src="screenshots/dashboard.png" width="200"> | <img src="screenshots/setting.png" width="200"> | <img src="screenshots/icon_picker.png" width="200"> |
+| PIN keypad (4–6 digits) with fingerprint / face unlock and a *Forgot PIN?* option. | Everything in one place: photos & videos, documents, contacts, secure notes and a Bin that empties itself after 30 days. | Biometric unlock, decoy vault PIN, auto-lock, shake to lock, block screenshots, intruder selfie and intruder logs. | Pick one of 8 looks (or hide the icon) and preview it on a home screen before applying. |
 
 ## ✨ What it can do
 
