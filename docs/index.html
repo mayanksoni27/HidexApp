@@ -2,75 +2,125 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hidex – Encrypted private vault for Android</title>
 <meta name="description" content="Hidex hides your photos, videos, files, contacts, notes and links behind a PIN, fingerprint or a working calculator. Encrypted on your phone. No ads, no accounts, no analytics.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#12141a;--panel:#1b1f2b;--line:#2c3244;--text:#e9ebf2;--mute:#9aa1b5;--accent:#8c98ff;--lcd:#cfe3b4;--lcdink:#1f2a14;color-scheme:dark}
+:root{
+  --bg:#12141a;--panel:#1b1f2b;--line:#2c3244;--text:#e9ebf2;--mute:#9aa1b5;
+  --accent:#8c98ff;--accent-ink:#10132a;
+  --calc-bg:#1b1f2b;--calc-line:#2c3244;--key:#262c3d;--op:#343c57;
+  --lcd:#cfe3b4;--lcdink:#1f2a14;--shadow:rgba(0,0,0,.42);color-scheme:dark
+}
+:root[data-theme="light"]{
+  --bg:#f4f6fb;--panel:#ffffff;--line:#cfd6e6;--text:#0f1219;--mute:#1e2433;
+  --accent:#3b49e8;--accent-ink:#ffffff;
+  --calc-bg:#e3e8f6;--calc-line:#aeb8d8;--key:#ffffff;--op:#cbd5f2;
+  --lcd:#d7e8c6;--lcdink:#0f1a09;--shadow:rgba(15,18,25,.12);color-scheme:light
+}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;transition:background-color .2s,color .2s}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0;color:var(--text);overflow-wrap:anywhere}
+p,li,th,td,span,small{color:inherit}
 a{color:var(--accent)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap}
 .logo{font:700 22px "Bricolage Grotesque",sans-serif;color:var(--text);text-decoration:none}
-nav a{margin-left:20px;color:var(--mute);text-decoration:none;font-size:15px}
-nav a:hover{color:var(--text)}
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:48px 0 72px}
-.hero h1{font-size:clamp(36px,6vw,62px);font-weight:700;letter-spacing:-.02em}
-.hero p.lead{font-size:19px;color:var(--mute);max-width:34em;margin:18px 0 28px}
+.hdr-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+nav a{color:var(--text);text-decoration:none;font-size:15px;padding:6px 2px;min-height:36px;display:inline-flex;align-items:center;opacity:.82}
+nav a:hover{opacity:1;color:var(--accent)}
+.theme-btn{
+  display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  font:600 13.5px system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap
+}
+.theme-btn:hover{border-color:var(--accent)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;padding:34px 0 60px}
+.hero h1{font-size:clamp(32px,7vw,62px);font-weight:700;letter-spacing:-.02em}
+.hero p.lead{font-size:clamp(16px,2vw,19px);color:var(--mute);max-width:34em;margin:16px 0 24px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.btn{display:inline-block;padding:14px 24px;border-radius:12px;background:var(--accent);color:#10132a;font-weight:700;text-decoration:none}
-.btn:hover{filter:brightness(1.1)}
-.btn.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 22px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:var(--panel);color:var(--text);border:1px solid var(--line)}
 .meta{margin-top:14px;font-size:14px;color:var(--mute)}
 /* calculator demo */
-.calc{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;max-width:340px;margin-left:auto;width:100%}
-.lcd{background:var(--lcd);color:var(--lcdink);border-radius:12px;padding:12px 16px;text-align:right;min-height:84px;display:flex;flex-direction:column;justify-content:flex-end;font-family:ui-monospace,Consolas,monospace}
-.lcd small{font-size:13px;opacity:.75;min-height:18px}
-.lcd output{font-size:34px;font-weight:700;overflow:hidden;white-space:nowrap}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-.keys button{font:600 20px system-ui;padding:13px 0;border-radius:12px;border:0;background:#262c3d;color:var(--text);cursor:pointer}
-.keys button:hover{background:#2f364b}
-.keys .op{background:#343c57}
-.keys .eq{background:var(--accent);color:#10132a}
-.hint{font-size:13px;color:var(--mute);text-align:center;margin:12px 0 0}
+.calc{background:var(--calc-bg);border:1px solid var(--calc-line);border-radius:22px;padding:16px;max-width:340px;margin-left:auto;width:100%;box-shadow:0 12px 28px var(--shadow)}
+.lcd{background:var(--lcd);color:var(--lcdink);border:1px solid rgba(0,0,0,.16);border-radius:12px;padding:12px 14px;text-align:right;min-height:80px;display:flex;flex-direction:column;justify-content:flex-end;font-family:ui-monospace,Consolas,monospace}
+.lcd small{font-size:13px;color:var(--lcdink);opacity:.82;min-height:18px}
+.lcd output{font-size:clamp(24px,6vw,34px);font-weight:700;color:var(--lcdink);overflow:hidden;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.keys button{font:600 19px system-ui;min-height:46px;padding:10px 0;border-radius:12px;border:1px solid var(--calc-line);background:var(--key);color:var(--text);cursor:pointer;touch-action:manipulation}
+.keys button:hover{filter:brightness(.96)}
+.keys .op{background:var(--op);color:var(--text)}
+.keys .eq{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.hint{font-size:13px;color:var(--text);opacity:.85;text-align:center;margin:12px 0 0}
 .hint b{color:var(--text)}
-section{padding:64px 0;border-top:1px solid var(--line)}
-section h2{font-size:clamp(28px,4vw,40px);margin-bottom:12px}
-section>.wrap>p.sub{color:var(--mute);max-width:40em;margin:0 0 36px}
-.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
-.feat div{padding:18px 0;border-bottom:1px solid var(--line)}
-.feat h3{font-size:20px;margin-bottom:6px}
+section{padding:50px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(26px,6vw,40px);margin-bottom:10px}
+section>.wrap>p.sub{color:var(--mute);max-width:40em;margin:0 0 28px}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:0 52px}
+.feat div{padding:16px 0;border-bottom:1px solid var(--line)}
+.feat h3{font-size:19px;margin-bottom:6px}
 .feat p{margin:0;color:var(--mute);font-size:15px}
 .demo-gif{text-align:center}
-.demo-gif img{max-width:300px;width:100%;border-radius:16px;border:1px solid var(--line);display:inline-block;background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.tw{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+.demo-gif img{width:min(100%,320px);max-height:72svh;height:auto;object-fit:contain;border-radius:16px;border:1px solid var(--line);display:inline-block;background:var(--panel);box-shadow:0 10px 30px var(--shadow)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:14.5px}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-th{width:30%;font-weight:600}
-td{color:var(--mute)}
-.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:40px}
+tr:last-child th,tr:last-child td{border-bottom:0}
+th{width:34%;font-weight:600;color:var(--text)}
+td{color:var(--text)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:36px}
 ol{padding-left:20px;margin:0}
-ol li{margin-bottom:10px;color:var(--mute)}
+ol li{margin-bottom:10px;color:var(--text)}
 ol li b{color:var(--text)}
-.note{background:var(--panel);border-left:4px solid var(--accent);padding:14px 18px;border-radius:8px;color:var(--mute);margin-top:28px;font-size:15px}
-footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--mute);font-size:14px}
-footer a{margin-right:18px}
-@media(max-width:800px){.hero{grid-template-columns:1fr;gap:36px}.calc{margin:0 auto}.feat,.steps{grid-template-columns:1fr}nav a:nth-child(n+3){display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;color:var(--text);margin-top:24px;font-size:14.5px}
+footer{border-top:1px solid var(--line);padding:28px 0 max(44px,env(safe-area-inset-bottom));color:var(--text);font-size:14px}
+footer a{margin-right:16px;display:inline-flex;align-items:center;min-height:36px}
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;gap:28px;padding:24px 0 44px}
+  .calc{margin:0 auto;max-width:360px}
+  .btns .btn{flex:1 1 150px}
+  .feat,.steps{grid-template-columns:1fr;gap:0 24px}
+  section{padding:40px 0}
+}
+@media(max-width:540px){
+  header{gap:10px}
+  .hdr-right{width:100%;justify-content:space-between}
+  nav{gap:2px 10px}
+  nav a{font-size:14px}
+  .demo-gif img{width:min(100%,270px);max-height:68svh}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{transition:none}}
 </style>
+<script>
+(function(){
+  try{
+    var saved=localStorage.getItem('hidex-theme');
+    var pref=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    var theme=(saved==='light'||saved==='dark')?saved:pref;
+    document.documentElement.setAttribute('data-theme',theme);
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
 <header>
   <a class="logo" href="">Hidex</a>
-  <nav><a href="#features">Features</a><a href="#demo">Demo</a><a href="#security">Security</a><a href="#install">Install</a></nav>
+  <div class="hdr-right">
+    <nav><a href="#features">Features</a><a href="#demo">Demo</a><a href="#security">Security</a><a href="#install">Install</a></nav>
+    <button type="button" class="theme-btn" id="themeToggle" aria-pressed="false" aria-label="Switch color theme">
+      <span id="themeIcon" aria-hidden="true">☀</span>
+      <span id="themeLabel">Light</span>
+    </button>
+  </div>
 </header>
 
 <div class="hero">
@@ -158,6 +208,25 @@ footer a{margin-right:18px}
 </div></footer>
 
 <script>
+// theme toggle
+(function(){
+  var btn=document.getElementById('themeToggle'),icon=document.getElementById('themeIcon'),label=document.getElementById('themeLabel');
+  if(!btn)return;
+  function apply(theme){
+    document.documentElement.setAttribute('data-theme',theme);
+    var isLight=theme==='light';
+    btn.setAttribute('aria-pressed',String(isLight));
+    icon.textContent=isLight?'☾':'☀';
+    label.textContent=isLight?'Dark':'Light';
+    try{localStorage.setItem('hidex-theme',theme);}catch(e){}
+  }
+  var cur=document.documentElement.getAttribute('data-theme')||'dark';
+  apply(cur);
+  btn.addEventListener('click',function(){
+    var next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+    apply(next);
+  });
+})();
 // latest release info
 (function(){
   var dl=document.getElementById('dl'),meta=document.getElementById('meta');
