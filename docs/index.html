@@ -48,12 +48,7 @@ section>.wrap>p.sub{color:var(--mute);max-width:40em;margin:0 0 36px}
 .feat div{padding:18px 0;border-bottom:1px solid var(--line)}
 .feat h3{font-size:20px;margin-bottom:6px}
 .feat p{margin:0;color:var(--mute);font-size:15px}
-.shots{display:flex;gap:16px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x mandatory}
-.shots figure{margin:0;flex:0 0 230px;scroll-snap-align:start}
-.shots img{width:100%;border-radius:16px;border:1px solid var(--line);display:block;background:var(--panel);aspect-ratio:9/19}
-.shots figcaption{font-size:14px;color:var(--mute);margin-top:8px}
-.demo-gif{margin-top:32px;text-align:center}
-.demo-gif h3{font-size:20px;margin-bottom:12px}
+.demo-gif{text-align:center}
 .demo-gif img{max-width:300px;width:100%;border-radius:16px;border:1px solid var(--line);display:inline-block;background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
@@ -75,7 +70,7 @@ footer a{margin-right:18px}
 <div class="wrap">
 <header>
   <a class="logo" href="">Hidex</a>
-  <nav><a href="#features">Features</a><a href="#screens">Screenshots</a><a href="#security">Security</a><a href="#install">Install</a></nav>
+  <nav><a href="#features">Features</a><a href="#demo">Demo</a><a href="#security">Security</a><a href="#install">Install</a></nav>
 </header>
 
 <div class="hero">
@@ -115,19 +110,10 @@ footer a{margin-right:18px}
   </div>
 </div></section>
 
-<section id="screens"><div class="wrap">
-  <h2>Screenshots</h2>
-  <p class="sub">Dashboard, video player, calculator disguise and the icon picker.</p>
-  <div class="shots">
-    <figure><img loading="lazy" alt="Dashboard with photos, documents, contacts, notes and links" src="https://raw.githubusercontent.com/mayanksoni27/HidexApp/main/screenshots/dashboard.png"><figcaption>Dashboard</figcaption></figure>
-    <figure><img loading="lazy" alt="Video player with speed and rotate controls" src="https://raw.githubusercontent.com/mayanksoni27/HidexApp/main/screenshots/video_player.png"><figcaption>Video player</figcaption></figure>
-    <figure><img loading="lazy" alt="Scientific calculator that opens the vault" src="https://raw.githubusercontent.com/mayanksoni27/HidexApp/main/screenshots/calculator.png"><figcaption>Calculator disguise</figcaption></figure>
-    <figure><img loading="lazy" alt="App icon picker with home screen preview" src="https://raw.githubusercontent.com/mayanksoni27/HidexApp/main/screenshots/icon_picker.png"><figcaption>Choose your app icon</figcaption></figure>
-  </div>
-  <div class="demo-gif">
-    <h3>App demo</h3>
-    <img src="hidexapp.gif" alt="Hidex app demo" loading="lazy">
-  </div>
+<section id="demo"><div class="wrap demo-gif">
+  <h2>App demo</h2>
+  <p class="sub" style="margin:0 auto 24px">Quick preview of Hidex in action.</p>
+  <img src="hidexapp.gif" alt="Hidex app demo" loading="lazy">
 </div></section>
 
 <section id="security"><div class="wrap">
