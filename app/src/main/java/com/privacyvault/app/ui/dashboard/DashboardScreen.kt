@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Settings
@@ -69,6 +70,9 @@ fun DashboardScreen(onNavigate: (String) -> Unit) {
             VaultTopBar(
                 title = "Hidex",
                 actions = {
+                    IconButton(onClick = { onNavigate(Routes.ABOUT) }) {
+                        Icon(Icons.Filled.Info, "About")
+                    }
                     IconButton(onClick = { session.lock() }) {
                         Icon(Icons.Filled.Lock, "Lock now")
                     }

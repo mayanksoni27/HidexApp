@@ -91,6 +91,7 @@ fun BackupScreen(onBack: () -> Unit) {
     val consent by vm.driveConsent.collectAsStateWithLifecycle()
     val shareFile by vm.shareFile.collectAsStateWithLifecycle()
     val driveList by vm.driveBackups.collectAsStateWithLifecycle()
+    val askBackup by vm.askBackup.collectAsStateWithLifecycle()
 
     var showCreate by remember { mutableStateOf(false) }
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
@@ -103,7 +104,7 @@ fun BackupScreen(onBack: () -> Unit) {
         if (uri != null) restoreUri = uri
     }
     val consentLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
-        vm.onConsentResult(res.resultCode == Activity.RESULT_OK, res.data)
+        vm.onConsentResult(res.resultCode, res.data)
     }
 
     // Google's consent screen (needed once, the first time Drive is used)
@@ -112,6 +113,14 @@ fun BackupScreen(onBack: () -> Unit) {
             ctx.armGuard()
             consentLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
             vm.consentShown()
+        }
+    }
+
+    // Google Drive was just connected: go straight to the backup password dialog so the backup starts right away
+    LaunchedEffect(askBackup) {
+        if (askBackup) {
+            showCreate = true
+            vm.backupAsked()
         }
     }
 

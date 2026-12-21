@@ -1,5 +1,6 @@
 package com.privacyvault.app.ui.settings
 
+import android.app.Activity
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
@@ -49,6 +50,8 @@ class BackupViewModel(private val c: AppContainer) : ViewModel() {
     val shareFile = MutableStateFlow<File?>(null)
     /** Backups found in Google Drive, shown in a picker; null = no picker open. */
     val driveBackups = MutableStateFlow<List<DriveBackupInfo>?>(null)
+    /** Set right after Google Drive was connected, so the screen opens the backup password dialog straight away. */
+    val askBackup = MutableStateFlow(false)
 
     private var consentWaiter: CompletableDeferred<String?>? = null
     private var driveError: String? = null
@@ -90,7 +93,7 @@ class BackupViewModel(private val c: AppContainer) : ViewModel() {
                 val token = driveToken()
                 if (token != null) {
                     c.prefs.setBackupToDrive(true)
-                    message.value = "Google Drive is connected. Backups will be saved to a private Hidex folder in your Drive."
+                    askBackup.value = true
                 } else {
                     message.value = "Google Drive was not connected.\n${driveError ?: ""}".trim()
                 }
@@ -122,10 +125,14 @@ class BackupViewModel(private val c: AppContainer) : ViewModel() {
         driveConsent.value = null
     }
 
-    fun onConsentResult(ok: Boolean, data: Intent?) {
+    fun backupAsked() {
+        askBackup.value = false
+    }
+
+    fun onConsentResult(resultCode: Int, data: Intent?) {
         val waiter = consentWaiter ?: return
-        if (!ok) {
-            driveError = "Google sign-in was cancelled."
+        if (resultCode != Activity.RESULT_OK) {
+            driveError = DriveAuthorizer.describeResult(c.context, resultCode, data)
             waiter.complete(null)
             return
         }

@@ -64,6 +64,22 @@ object DriveAuthorizer {
         }
     }
 
+    /** Explains why the Google consent screen did not return OK, using Google's own status code when there is one. */
+    fun describeResult(context: Context, resultCode: Int, data: Intent?): String {
+        if (data != null) {
+            try {
+                Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(data)
+            } catch (e: ApiException) {
+                return "Google sign-in failed (code ${e.statusCode}). ${explain(e)}"
+            } catch (e: Exception) {
+                return "Google sign-in failed: ${e.message ?: "unknown error"}"
+            }
+        }
+        return "Google sign-in did not finish (result code $resultCode). If you picked an account and then saw this, " +
+            "the app's Google Cloud setup is probably wrong: add your Gmail as a Test user, and check that the " +
+            "package name and signing SHA-1 match this APK."
+    }
+
     private fun fromResult(r: AuthorizationResult): DriveAuth {
         val pi = r.pendingIntent
         if (r.hasResolution() && pi != null) return DriveAuth.NeedsConsent(pi)
