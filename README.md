@@ -3,7 +3,7 @@
 **An encrypted vault for Android** that hides your photos, videos, documents, contacts, notes and links behind a PIN, fingerprint, or even a working calculator. Everything is encrypted on your phone. There are no ads, no accounts and no analytics.
 
 [![Download](https://shieldcn.dev/badge/DOWNLOAD-LATEST%20APK-green.svg?logo=android)](https://github.com/mayanksoni27/HidexApp/releases/latest)
-[![Privacy Policy](https://shieldcn.dev/badge/PRIVACY-POLICY-blue.svg?logo=false)](privacy.html)
+[![Privacy Policy](https://shieldcn.dev/badge/PRIVACY-POLICY-blue.svg?logo=false)](https://mayanksoni27.github.io/HidexApp/privacy.html)
 
 > **Install:** download `app-release.apk` from the [latest release](https://github.com/mayanksoni27/HidexApp/releases/latest), allow *"Install unknown apps"* when Android asks, and open it. Updates later install **over** the old app and keep all your data (see [Updating](#-updating-without-losing-data)).
 
