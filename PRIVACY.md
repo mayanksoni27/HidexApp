@@ -1,102 +1,108 @@
 # Hidex Privacy Policy
 
-**Effective date:** December 16, 2026
-**App:** Hidex (Android)
-**Developer:** Mayank Soni (GitHub: [mayanksoni27](https://github.com/mayanksoni27))
-**Contact:** hello.mayanksoni@gmail.com
+**Effective date:** December 23, 2026 · **App:** Hidex for Android (package `com.privacyvault.app`)
 
-## In short
+**Developer:** Mayank Soni · **Contact:** hello.mayanksoni@gmail.com
 
-Hidex is an encrypted vault that works on your phone. It has **no accounts, no ads and no analytics**, and the developer runs **no server** that receives your data. Your photos, videos, documents, notes, contacts and links are stored and encrypted on your device. They are never sent to the developer.
+This Privacy Policy explains how the Hidex Android app ("Hidex") handles your information. It is published by Mayank Soni, the developer of Hidex.
 
-The only times Hidex uses the internet are:
+## 1. Summary
 
-1. When you tap **Check for updates** (one request to GitHub).
-2. If you choose to turn on the optional **Google Drive backup**, which sends an encrypted backup file to *your own* Google Drive (see below).
+- Your vault is stored on your device. The developer runs no server that receives it.
+- Hidex has no Hidex accounts, advertising or analytics.
+- The internet is used for update checks and, if you enable it, Google Drive backup.
+- The developer cannot open your vault or recover your backup password.
 
-## What Hidex stores, and where
+## 2. Information Hidex handles
 
-Everything below stays **on your device**, inside the app's private storage:
+| Information | Purpose | Where it is kept |
+| --- | --- | --- |
+| Photos, videos, documents and other files, with thumbnails | Hiding, viewing and editing | Encrypted in app storage |
+| File names, notes, contacts and links, including UPI IDs you save | Organising your vault | Encrypted fields in the app database |
+| File type, size, dates and favourite status | Sorting and filtering | App’s private database, without field encryption |
+| PINs and security answer | Unlocking and recovery | Salted PBKDF2 hashes in encrypted preferences |
+| Security question and settings | App functions | Encrypted preferences |
+| Intruder photos (optional) | Recording wrong PIN attempts with the front camera, without a preview | Encrypted in app storage |
 
-- Photos, videos and documents you hide, and their thumbnails
-- Notes, private contacts and links you save
-- Your PIN (stored as a salted hash) and app settings
-- Intruder selfies, if you turn that feature on (taken silently with the front camera after wrong PIN attempts)
+All of this stays on your device unless you back it up, export it or share it. An optional decoy vault, opened by a second PIN, is also stored on the device.
 
-Files are encrypted with AES-256-GCM. Names, notes, contacts and links are encrypted with a key that is held in the Android Keystore and cannot be exported. The developer cannot see, open or recover any of this.
+## 3. Permissions
 
-If you lose your phone, or uninstall Hidex without a backup, this data cannot be recovered.
+| Permission | How it is used |
+| --- | --- |
+| Camera | Private camera and intruder photos |
+| Contacts (read) | Importing contacts you select |
+| Contacts (write) | Removing an imported contact from your phonebook, only if you confirm |
+| Phone calls | Calling a saved contact when you choose to |
+| Biometrics | Fingerprint or face unlock. Hidex never receives your biometric data |
+| Storage (older Android versions) | Importing and exporting files |
+| Internet | Update checks and Google Drive backup |
 
-## Permissions and why they are used
+You can withdraw permissions in Android settings. Related features may then stop working.
 
-Hidex asks only for permissions that a feature needs. Nothing is collected through them for the developer.
+## 4. Importing, viewing and exporting
 
-| Permission | Used for |
-|---|---|
-| Camera | The private camera, and the optional intruder selfie |
-| Contacts (read / write) | Importing contacts from your phonebook into the vault, when you choose |
-| Phone (call) | Calling a private contact from inside the app, when you tap call |
-| Biometric | Fingerprint or face unlock |
-| Storage (older Android versions) | Importing files, and exporting them back to your Downloads folder |
-| Internet | Checking for updates, and the optional Google Drive backup |
+- Original files are removed from your gallery or storage only if you choose this. Removal may not succeed for every file, so check the original location.
+- To play a video, Hidex creates a temporary decrypted copy in its private cache. It is cleared when the vault locks or the app next starts.
+- Exporting saves a decrypted copy to Downloads/Hidex. Other apps may be able to access it.
+- Opening a link, email, SMS, call or UPI payment passes the relevant details to the app you use. Copied text goes to the device clipboard.
 
-## Internet use
+## 5. Internet services
 
-### Checking for updates
+### Update checks
 
-When you tap **Check for updates**, Hidex sends one request to the public GitHub API (`api.github.com`) to read the latest release of this project. The request contains no personal data, vault data or device identifier. GitHub, as any website, can see your IP address. Hidex never checks for updates automatically in the background.
+When you check for updates, Hidex sends a request to GitHub’s public API. It includes no vault data. GitHub receives your IP address and standard request details, including the app name.
 
-### Optional Google Drive backup
+### Google Drive backup (optional)
 
-This section applies only to versions of Hidex that include Google Drive backup, and only if **you** sign in and turn it on.
+- Hidex requests only the `drive.appdata` scope, a hidden folder for this app. It cannot read your other Drive files.
+- Backups are encrypted on your device before they are uploaded directly to your Google Drive.
+- Google Play services handles sign-in. Hidex receives an access token to upload, list, download and remove its backups.
+- The 5 newest backups are kept. Older ones are removed after a new upload.
 
-- Hidex asks for one Google permission: the `drive.appdata` scope. It lets Hidex store files in a hidden, app-specific folder in your Google Drive. Hidex cannot see, read or change any of your other Drive files.
-- Before anything leaves your phone, the backup is encrypted with a password that you choose (AES-256). Google, and anyone who gets the file, can only see an unreadable file.
-- The backup goes directly from your phone to your Google Drive. It does not pass through any server of the developer.
-- Hidex receives from Google only what it needs to sign you in and upload or download the backup file, such as your account email address shown on the settings screen. This information stays on your device and is not shared with the developer or anyone else.
-- You can turn this off, sign out, delete the backups from within Hidex, or revoke Hidex's access at any time in your Google Account settings (myaccount.google.com/permissions).
+Hidex’s use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
 
-Hidex's use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. Google user data is used only to provide the backup and restore feature. It is not used for advertising, not sold, and not shared with third parties.
+## 6. Backups
 
-Your use of Google Drive is also covered by Google's own privacy policy.
+- Backups include files, notes, contacts and links from your main vault.
+- They exclude Bin items, the decoy vault, intruder photos, PINs and settings.
+- They are encrypted with AES-256-GCM, using a key derived from your backup password. Without that password they cannot be opened.
+- You can save them to a folder you choose, share them or upload them to Google Drive. A cloud-synced folder or receiving app follows its own privacy policy.
+- Android’s automatic cloud backup and device transfer are excluded for Hidex app data.
 
-## Backups you make yourself
+## 7. Sharing and disclosure
 
-You can create an encrypted backup file (`.pvbackup`) and save it anywhere through the system file picker. It is locked with the backup password you choose. **The password is not stored anywhere that the developer can reach. If you forget it, nobody, including the developer, can open the backup.**
+The developer does not collect, sell or rent your vault data, or use it for advertising. Information leaves your device only through the actions and services described above. Google and GitHub handle information under their own privacy policies.
 
-Backups do not include the decoy vault, your PIN, or app settings.
+## 8. Retention and deletion
 
-## What Hidex does not do
+| Data | How long it is kept, and how to delete it |
+| --- | --- |
+| Files, notes and contacts in the Bin | 30 days, then removed when the vault is next unlocked. You can delete them sooner |
+| Links | Removed as soon as you delete them |
+| Intruder photos | Until you delete them |
+| All on-device vault data | Until you delete it, clear app data or uninstall |
+| Exported files and saved backups | Until you delete them |
+| Google Drive backups | Delete Hidex’s hidden app data under Manage apps in Google Drive settings |
 
-- No accounts or sign-up (the Google Drive backup is optional and uses your own Google account)
-- No advertising and no ad networks
-- No analytics, tracking or crash-reporting services
-- No selling or sharing of personal data, because the developer never receives any
-- Screenshots and the recent-apps preview are blocked by default (you can change this in Settings)
+Turning off Drive backup or uninstalling Hidex does not delete Drive backups. You can revoke access in [Google Account permissions](https://myaccount.google.com/permissions).
 
-## Files you export
+## 9. Security
 
-When you export or "unhide" a file, Hidex saves a decrypted copy into your phone's **Downloads/Hidex** folder. That copy is no longer protected by Hidex. Other apps on your phone can see it until you delete it.
+Vault files and protected text fields use AES-256-GCM, with keys managed through Android Keystore. Screenshots are blocked by default. No system is completely secure. Use a strong PIN and a unique backup password, and keep a backup.
 
-## Children
+## 10. Your choices and rights
 
-Hidex is a general utility app and is not directed at children under 13. The developer does not knowingly collect any information from children.
+You can view, change, export and delete your vault data in the app. You may also have rights under the data protection law where you live. Because the developer holds no copy of your vault, requests can only cover information you have sent to the developer, such as emails.
 
-## Deleting your data
+## 11. Children
 
-- **On the device:** uninstalling Hidex deletes the vault and everything inside it. Files you exported to Downloads stay until you delete them.
-- **On Google Drive:** delete your Hidex backups from within the app, or remove them through your Google Account settings after revoking access.
+Hidex is a general utility app and is not directed at children. The developer does not knowingly collect children’s personal data.
 
-Because the developer holds no copy of your data, there is nothing on any developer server to delete or export on your behalf.
+## 12. Changes to this policy
 
-## Security
+This policy is updated when the app’s data practices change, with a new effective date. Significant changes will also be noted in release notes.
 
-Hidex uses well-established encryption (AES-256-GCM, PBKDF2, Android Keystore). No software can promise absolute security, and the strength of your protection also depends on a strong PIN and a strong, unique backup password.
+## 13. Contact
 
-## Changes to this policy
-
-If this policy changes, the new version will be published at this same address with a new effective date. Material changes will also be described in the release notes of the update.
-
-## Contact
-
-Questions or requests about this policy: **[YOUR EMAIL]**
+For privacy questions, requests or complaints, email Mayank Soni at hello.mayanksoni@gmail.com. Emails are used to respond to you, and you can ask for them to be deleted.
