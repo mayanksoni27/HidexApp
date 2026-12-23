@@ -1,6 +1,6 @@
 # 🔐 Hidex App
 
-**An encrypted vault for Android** that hides your photos, videos, documents, contacts, notes and links behind a PIN, fingerprint, or even a working calculator. Everything is encrypted on your phone. There are no ads, no accounts and no analytics.
+**An encrypted vault for Android** that hides your photos, videos, documents, contacts and notes behind a PIN, fingerprint, or even a working calculator. Everything is encrypted on your phone. There are no ads, no accounts and no analytics.
 
 [![Download](https://shieldcn.dev/badge/DOWNLOAD-LATEST%20APK-green.svg?logo=android)](https://github.com/mayanksoni27/HidexApp/releases/download/v1.6.1/app-release.apk)
 [![Privacy Policy](https://shieldcn.dev/badge/PRIVACY-POLICY-blue.svg?logo=false)](https://mayanksoni27.github.io/HidexApp/privacy.html)
@@ -40,9 +40,6 @@
 - Private contacts: import from the phonebook, call / SMS / email, favorites, A–Z sections
 - Encrypted notes with colors, pinning, checklists (☐ / ☑), search and sorting
 
-**🔗 Links & Notes folder**
-A private folder (right below the Bin) for your own entries: developer name, **UPI ID** (tap to pay), website, GitHub, Telegram, phone, email or any text, with quick-add presets.
-
 **🗑 Bin** – deleted items stay for 30 days, then disappear. Restore one or all at any time.
 
 **☁ Backup & restore**
@@ -76,10 +73,3 @@ Good to know: the vault is on-device. If you lose the phone or reinstall the app
 
 ## 🧱 Tech
 Kotlin · Jetpack Compose (Material 3, Material You) · MVVM + clean layers · Room · AndroidX Security Crypto · Biometric · Media3 / ExoPlayer · CameraX. Min SDK 26 · Target SDK 34.
-
-## 🇮🇳 Hinglish quick guide
-1. Release page se `app-release.apk` download karo aur install karo.
-2. Pehli baar PIN + security question set karo.
-3. Photos / videos / files import karo, original delete karne ka option aayega.
-4. **Settings → Backup & restore** me phone folder, Google Drive ya share file, jahan chaho wahan encrypted backup rakho.
-5. Naya version aaye to **Settings → App updates** se check karo. Purana app delete karne ki zarurat nahi.
