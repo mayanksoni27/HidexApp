@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy Policy – Hidex</title>
+<meta name="description" content="How the Hidex Android app handles your information.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12141a;--panel:#1b1f2b;--line:#2c3244;--text:#e9ebf2;--mute:#9aa1b5;
+  --accent:#8c98ff;--accent-ink:#10132a;
+  --calc-bg:#1b1f2b;--calc-line:#2c3244;--key:#262c3d;--op:#343c57;
+  --lcd:#cfe3b4;--lcdink:#1f2a14;--shadow:rgba(0,0,0,.42);color-scheme:dark
+}
+:root[data-theme="light"]{
+  --bg:#f4f6fb;--panel:#ffffff;--line:#cfd6e6;--text:#0f1219;--mute:#1e2433;
+  --accent:#3b49e8;--accent-ink:#ffffff;
+  --calc-bg:#e3e8f6;--calc-line:#aeb8d8;--key:#ffffff;--op:#cbd5f2;
+  --lcd:#d7e8c6;--lcdink:#0f1a09;--shadow:rgba(15,18,25,.12);color-scheme:light
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;transition:background-color .2s,color .2s}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0;color:var(--text);overflow-wrap:anywhere}
+p,li,th,td,span,small{color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap}
+.logo{font:700 22px "Bricolage Grotesque",sans-serif;color:var(--text);text-decoration:none}
+.hdr-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+nav a{color:var(--text);text-decoration:none;font-size:15px;padding:6px 2px;min-height:36px;display:inline-flex;align-items:center;opacity:.82}
+nav a:hover{opacity:1;color:var(--accent)}
+.theme-btn{
+  display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  font:600 13.5px system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap
+}
+.theme-btn:hover{border-color:var(--accent)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;padding:34px 0 60px}
+.hero h1{font-size:clamp(32px,7vw,62px);font-weight:700;letter-spacing:-.02em}
+.hero p.lead{font-size:clamp(16px,2vw,19px);color:var(--mute);max-width:34em;margin:16px 0 24px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 22px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.meta{margin-top:14px;font-size:14px;color:var(--mute)}
+/* calculator demo */
+.calc{background:var(--calc-bg);border:1px solid var(--calc-line);border-radius:22px;padding:16px;max-width:340px;margin-left:auto;width:100%;box-shadow:0 12px 28px var(--shadow)}
+.lcd{background:var(--lcd);color:var(--lcdink);border:1px solid rgba(0,0,0,.16);border-radius:12px;padding:12px 14px;text-align:right;min-height:80px;display:flex;flex-direction:column;justify-content:flex-end;font-family:ui-monospace,Consolas,monospace}
+.lcd small{font-size:13px;color:var(--lcdink);opacity:.82;min-height:18px}
+.lcd output{font-size:clamp(24px,6vw,34px);font-weight:700;color:var(--lcdink);overflow:hidden;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.keys button{font:600 19px system-ui;min-height:46px;padding:10px 0;border-radius:12px;border:1px solid var(--calc-line);background:var(--key);color:var(--text);cursor:pointer;touch-action:manipulation}
+.keys button:hover{filter:brightness(.96)}
+.keys .op{background:var(--op);color:var(--text)}
+.keys .eq{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.hint{font-size:13px;color:var(--text);opacity:.85;text-align:center;margin:12px 0 0}
+.hint b{color:var(--text)}
+section{padding:50px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(26px,6vw,40px);margin-bottom:10px}
+section>.wrap>p.sub{color:var(--mute);max-width:40em;margin:0 0 28px}
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:0 52px}
+.feat div{padding:16px 0;border-bottom:1px solid var(--line)}
+.feat h3{font-size:19px;margin-bottom:6px}
+.feat p{margin:0;color:var(--mute);font-size:15px}
+.demo-gif{text-align:center}
+.demo-gif img{width:min(100%,320px);max-height:72svh;height:auto;object-fit:contain;border-radius:16px;border:1px solid var(--line);display:inline-block;background:var(--panel);box-shadow:0 10px 30px var(--shadow)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--line);background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:460px;font-size:14.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child th,tr:last-child td{border-bottom:0}
+th{width:34%;font-weight:600;color:var(--text)}
+td{color:var(--text)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:36px}
+ol{padding-left:20px;margin:0}
+ol li{margin-bottom:10px;color:var(--text)}
+ol li b{color:var(--text)}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);padding:14px 16px;border-radius:8px;color:var(--text);margin-top:24px;font-size:14.5px}
+footer{border-top:1px solid var(--line);padding:28px 0 max(44px,env(safe-area-inset-bottom));color:var(--text);font-size:14px}
+footer a{margin-right:16px;display:inline-flex;align-items:center;min-height:36px}
+@media(max-width:860px){
+  .hero{grid-template-columns:1fr;gap:28px;padding:24px 0 44px}
+  .calc{margin:0 auto;max-width:360px}
+  .btns .btn{flex:1 1 150px}
+  .feat,.steps{grid-template-columns:1fr;gap:0 24px}
+  section{padding:40px 0}
+}
+@media(max-width:540px){
+  header{gap:10px}
+  .hdr-right{width:100%;justify-content:space-between}
+  nav{gap:2px 10px}
+  nav a{font-size:14px}
+  .demo-gif img{width:min(100%,270px);max-height:68svh}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body{transition:none}}
+.policy{max-width:720px;margin:0 auto;padding-top:28px;padding-bottom:48px}
+.policy h1{font-size:clamp(30px,6vw,44px);margin-bottom:16px}
+.policy h2{font-size:22px;margin:36px 0 10px}
+.policy h3{font-size:18px;margin:22px 0 6px}
+.policy code{overflow-wrap:anywhere}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--panel)}
+</style>
+<script>
+(function(){
+  try{
+    var saved=localStorage.getItem('hidex-theme');
+    var pref=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+    var theme=(saved==='light'||saved==='dark')?saved:pref;
+    document.documentElement.setAttribute('data-theme',theme);
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+<div class="wrap"><header><a class="logo" href="./">Hidex</a><div class="hdr-right"><nav><a href="./">Home</a></nav><button type="button" class="theme-btn" id="themeToggle" aria-pressed="false" aria-label="Switch color theme">
+      <span id="themeIcon" aria-hidden="true">☀</span>
+      <span id="themeLabel">Light</span>
+    </button></div></header></div>
+<main class="wrap policy">
+<h1>Privacy Policy</h1>
+<p><strong>Effective date:</strong> December 23, 2026 · <strong>App:</strong> Hidex for Android (package <code>com.privacyvault.app</code>)</p>
+<p><strong>Developer:</strong> Mayank Soni · <strong>Contact:</strong> hello.mayanksoni@gmail.com</p>
+<p>This Privacy Policy explains how the Hidex Android app ("Hidex") handles your information. It is published by Mayank Soni, the developer of Hidex.</p>
+<h2>1. Summary</h2>
+<ul>
+<li>Your vault is stored on your device. The developer runs no server that receives it.</li>
+<li>Hidex has no Hidex accounts, advertising or analytics.</li>
+<li>The internet is used for update checks and, if you enable it, Google Drive backup.</li>
+<li>The developer cannot open your vault or recover your backup password.</li>
+</ul>
+<h2>2. Information Hidex handles</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Information</th>
+<th>Purpose</th>
+<th>Where it is kept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Photos, videos, documents and other files, with thumbnails</td>
+<td>Hiding, viewing and editing</td>
+<td>Encrypted in app storage</td>
+</tr>
+<tr>
+<td>File names, notes, contacts and links, including UPI IDs you save</td>
+<td>Organising your vault</td>
+<td>Encrypted fields in the app database</td>
+</tr>
+<tr>
+<td>File type, size, dates and favourite status</td>
+<td>Sorting and filtering</td>
+<td>App’s private database, without field encryption</td>
+</tr>
+<tr>
+<td>PINs and security answer</td>
+<td>Unlocking and recovery</td>
+<td>Salted PBKDF2 hashes in encrypted preferences</td>
+</tr>
+<tr>
+<td>Security question and settings</td>
+<td>App functions</td>
+<td>Encrypted preferences</td>
+</tr>
+<tr>
+<td>Intruder photos (optional)</td>
+<td>Recording wrong PIN attempts with the front camera, without a preview</td>
+<td>Encrypted in app storage</td>
+</tr>
+</tbody>
+</table></div>
+<p>All of this stays on your device unless you back it up, export it or share it. An optional decoy vault, opened by a second PIN, is also stored on the device.</p>
+<h2>3. Permissions</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>How it is used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Camera</td>
+<td>Private camera and intruder photos</td>
+</tr>
+<tr>
+<td>Contacts (read)</td>
+<td>Importing contacts you select</td>
+</tr>
+<tr>
+<td>Contacts (write)</td>
+<td>Removing an imported contact from your phonebook, only if you confirm</td>
+</tr>
+<tr>
+<td>Phone calls</td>
+<td>Calling a saved contact when you choose to</td>
+</tr>
+<tr>
+<td>Biometrics</td>
+<td>Fingerprint or face unlock. Hidex never receives your biometric data</td>
+</tr>
+<tr>
+<td>Storage (older Android versions)</td>
+<td>Importing and exporting files</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>Update checks and Google Drive backup</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can withdraw permissions in Android settings. Related features may then stop working.</p>
+<h2>4. Importing, viewing and exporting</h2>
+<ul>
+<li>Original files are removed from your gallery or storage only if you choose this. Removal may not succeed for every file, so check the original location.</li>
+<li>To play a video, Hidex creates a temporary decrypted copy in its private cache. It is cleared when the vault locks or the app next starts.</li>
+<li>Exporting saves a decrypted copy to Downloads/Hidex. Other apps may be able to access it.</li>
+<li>Opening a link, email, SMS, call or UPI payment passes the relevant details to the app you use. Copied text goes to the device clipboard.</li>
+</ul>
+<h2>5. Internet services</h2>
+<h3>Update checks</h3>
+<p>When you check for updates, Hidex sends a request to GitHub’s public API. It includes no vault data. GitHub receives your IP address and standard request details, including the app name.</p>
+<h3>Google Drive backup (optional)</h3>
+<ul>
+<li>Hidex requests only the <code>drive.appdata</code> scope, a hidden folder for this app. It cannot read your other Drive files.</li>
+<li>Backups are encrypted on your device before they are uploaded directly to your Google Drive.</li>
+<li>Google Play services handles sign-in. Hidex receives an access token to upload, list, download and remove its backups.</li>
+<li>The 5 newest backups are kept. Older ones are removed after a new upload.</li>
+</ul>
+<p>Hidex’s use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>6. Backups</h2>
+<ul>
+<li>Backups include files, notes, contacts and links from your main vault.</li>
+<li>They exclude Bin items, the decoy vault, intruder photos, PINs and settings.</li>
+<li>They are encrypted with AES-256-GCM, using a key derived from your backup password. Without that password they cannot be opened.</li>
+<li>You can save them to a folder you choose, share them or upload them to Google Drive. A cloud-synced folder or receiving app follows its own privacy policy.</li>
+<li>Android’s automatic cloud backup and device transfer are excluded for Hidex app data.</li>
+</ul>
+<h2>7. Sharing and disclosure</h2>
+<p>The developer does not collect, sell or rent your vault data, or use it for advertising. Information leaves your device only through the actions and services described above. Google and GitHub handle information under their own privacy policies.</p>
+<h2>8. Retention and deletion</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>How long it is kept, and how to delete it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files, notes and contacts in the Bin</td>
+<td>30 days, then removed when the vault is next unlocked. You can delete them sooner</td>
+</tr>
+<tr>
+<td>Links</td>
+<td>Removed as soon as you delete them</td>
+</tr>
+<tr>
+<td>Intruder photos</td>
+<td>Until you delete them</td>
+</tr>
+<tr>
+<td>All on-device vault data</td>
+<td>Until you delete it, clear app data or uninstall</td>
+</tr>
+<tr>
+<td>Exported files and saved backups</td>
+<td>Until you delete them</td>
+</tr>
+<tr>
+<td>Google Drive backups</td>
+<td>Delete Hidex’s hidden app data under Manage apps in Google Drive settings</td>
+</tr>
+</tbody>
+</table></div>
+<p>Turning off Drive backup or uninstalling Hidex does not delete Drive backups. You can revoke access in <a href="https://myaccount.google.com/permissions">Google Account permissions</a>.</p>
+<h2>9. Security</h2>
+<p>Vault files and protected text fields use AES-256-GCM, with keys managed through Android Keystore. Screenshots are blocked by default. No system is completely secure. Use a strong PIN and a unique backup password, and keep a backup.</p>
+<h2>10. Your choices and rights</h2>
+<p>You can view, change, export and delete your vault data in the app. You may also have rights under the data protection law where you live. Because the developer holds no copy of your vault, requests can only cover information you have sent to the developer, such as emails.</p>
+<h2>11. Children</h2>
+<p>Hidex is a general utility app and is not directed at children. The developer does not knowingly collect children’s personal data.</p>
+<h2>12. Changes to this policy</h2>
+<p>This policy is updated when the app’s data practices change, with a new effective date. Significant changes will also be noted in release notes.</p>
+<h2>13. Contact</h2>
+<p>For privacy questions, requests or complaints, email Mayank Soni at hello.mayanksoni@gmail.com. Emails are used to respond to you, and you can ask for them to be deleted.</p>
+</main>
+<footer><div class="wrap">
+  <p><a href="https://github.com/mayanksoni27/HidexApp/releases/latest">All releases</a><a href="https://github.com/mayanksoni27/HidexApp">Source code</a><a href="privacy.html">Privacy policy</a><a href="https://github.com/mayanksoni27/HidexApp/issues">Report a problem</a></p>
+  <p>Made by <a href="https://mayanksoni27.github.io">Mayank</a>.</p>
+</div></footer>
+<script>
+// theme toggle
+(function(){
+  var btn=document.getElementById('themeToggle'),icon=document.getElementById('themeIcon'),label=document.getElementById('themeLabel');
+  if(!btn)return;
+  function apply(theme){
+    document.documentElement.setAttribute('data-theme',theme);
+    var isLight=theme==='light';
+    btn.setAttribute('aria-pressed',String(isLight));
+    icon.textContent=isLight?'☾':'☀';
+    label.textContent=isLight?'Dark':'Light';
+    try{localStorage.setItem('hidex-theme',theme);}catch(e){}
+  }
+  var cur=document.documentElement.getAttribute('data-theme')||'dark';
+  apply(cur);
+  btn.addEventListener('click',function(){
+    var next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+    apply(next);
+  });
+})();
+</script>
+</body>
+</html>
