@@ -1,76 +1,87 @@
-# 🔐 Hidex App
+# 🔐 Hidex
 
-**An encrypted vault for Android** that hides your photos, videos, documents, contacts and notes behind a PIN, fingerprint, or even a working calculator. Everything is encrypted on your phone. There are no ads, no accounts and no analytics.
+**A private, encrypted vault for Android.** Keep photos, videos, documents, contacts, notes and links behind a PIN, your fingerprint or face, or a working calculator. No ads, no Hidex accounts, no analytics.
 
 [![Download](https://shieldcn.dev/badge/DOWNLOAD-LATEST%20APK-green.svg?logo=android)](https://github.com/mayanksoni27/HidexApp/releases/latest/download/app-release.apk)
 [![Website](https://shieldcn.dev/badge/OPEN-WEBSITE-purple.svg?logo=false)](https://mayanksoni27.github.io/HidexApp/)
 [![Privacy Policy](https://shieldcn.dev/badge/PRIVACY-POLICY-blue.svg?logo=false)](https://mayanksoni27.github.io/HidexApp/privacy.html)
 
-> **Install:** download `app-release.apk` from the [latest release](https://github.com/mayanksoni27/HidexApp/releases/latest), allow *"Install unknown apps"* when Android asks, and open it. Updates later install **over** the old app and keep all your data (see [Updating](#-updating-without-losing-data)).
+## 📲 Installation
+
+Requires Android 8.0 or later.
+
+1. Download `app-release.apk` from the [latest release](https://github.com/mayanksoni27/HidexApp/releases/latest).
+2. Open it and allow **Install unknown apps** if Android asks.
+3. Set your PIN and security question.
 
 ## 📸 Screenshots
 
-| Lock screen | Dashboard | Settings | Choose your app icon |
+| Lock screen | Dashboard | Settings | App icons |
 |:--:|:--:|:--:|:--:|
-| <img src="screenshots/lock.png" width="200" height="427"> | <img src="screenshots/dashboard.png" width="200" height="427"> | <img src="screenshots/setting.png" width="200" height="427"> | <img src="screenshots/icon_picker.png" width="200" height="427"> |
-| PIN keypad (4–6 digits) with fingerprint / face unlock and a *Forgot PIN?* option. | Everything in one place: photos & videos, documents, contacts, secure notes and a Bin that empties itself after 30 days. | Biometric unlock, decoy vault PIN, auto-lock, shake to lock, block screenshots, intruder selfie and intruder logs. | Pick one of 8 looks (or hide the icon) and preview it on a home screen before applying. |
+| <img src="screenshots/lock.png" width="200" alt="Lock screen"> | <img src="screenshots/dashboard.png" width="200" alt="Dashboard"> | <img src="screenshots/setting.png" width="200" alt="Settings"> | <img src="screenshots/icon_picker.png" width="200" alt="App icon picker"> |
 
-## ✨ What it can do
+## ✨ Features
 
-**🔒 Locking & disguise**
-- 4–6 digit PIN with a security question for recovery, plus fingerprint / face unlock
-- **Calculator disguise:** a full scientific calculator (sin/cos/tan, logs, powers, factorial, DEG/RAD, history, memory). Your PIN + `=` opens the vault. Long-press **AC** to reset a forgotten PIN
-- **8 app-icon options:** Hidex, Calculator, Notes, Clock, Weather, Compass, Files, or **Hidden** (open by dialing `*#*#7777#*#*`). A live home-screen preview shows how it will look before you apply
-- **Decoy vault:** a second PIN opens an empty dummy vault
-- **Intruder selfie:** silent front-camera photo after 3 wrong PINs
-- **Shake to lock** with 3 sensitivity levels and a live test screen
-- Auto-lock when minimized (immediately, 15 s, 30 s, 1 min or 5 min)
-- **Block screenshots** switch (on by default, also hides the recent-apps preview)
+### Lock and disguise
+- 4–6 digit PIN with security question recovery, plus fingerprint or face unlock
+- Calculator disguise: a scientific calculator where your PIN followed by `=` opens the vault
+- 8 app icon options, including a hidden icon opened by dialling `*#*#7777#*#*`
+- Decoy vault with a second PIN
+- Intruder selfie after 3 wrong PIN attempts
+- Auto-lock, shake to lock and screenshot blocking
 
-**🖼 Photos & videos**
-- Import from the gallery and optionally delete the originals; **private camera** saves straight into the vault
-- Grid (4 / 3 / 2 columns) or list view, filters (photos, videos, favorites), search
-- **Sorting:** date (newest/oldest), name (A–Z / Z–A), size (largest/smallest), type
-- Multi-select, favorites ⭐, bulk export / delete with **Undo**
-- Swipe-through photo viewer with pinch-zoom, rotate, slideshow, info
-- **Photo editor:** crop (1:1, 4:3, 3:4, 16:9, 9:16), rotate, flip, brightness / contrast / saturation and 8 filters. Save as a copy or replace the original
-- **Video player:** speed, rotate, zoom / aspect modes, loop, mute, ±10 s (buttons and double-tap), brightness & volume swipes, previous / next, control lock
+### Photos and videos
+- Import from the gallery, with optional removal of originals, or capture with the private camera
+- Grid and list views, search, filters, sorting, favourites and bulk actions
+- Photo viewer and editor: crop, rotate, flip, adjustments and filters
+- Video player with speed, zoom, loop and gesture controls
 
-**📄 Documents · 👥 Contacts · 🗒 Notes**
-- Hide any file type (PDF, ZIP, APK, DOCX, audio…), filter by type, rename, export back to Downloads
-- Private contacts: import from the phonebook, call / SMS / email, favorites, A–Z sections
-- Encrypted notes with colors, pinning, checklists (☐ / ☑), search and sorting
+### Documents, contacts and notes
+- Store any file type and export it back to Downloads
+- Private contacts with call, SMS and email actions
+- Encrypted notes with colours, pinning, checklists and search
 
-**🗑 Bin** – deleted items stay for 30 days, then disappear. Restore one or all at any time.
+### Bin
+Deleted files, notes and contacts can be restored for 30 days. Deleted links are removed immediately.
 
-**☁ Backup & restore**
-One **encrypted backup file** (AES-256, password you choose) with all files, notes, contacts and links. Save it to a **phone folder** (also works with cloud-synced folders), to **your own Google Drive** (a private Hidex folder only the app can open) and/or **share it as a file** (PC, SD card, Telegram, email). Every backup is read back and checked before it is saved. Restore on any phone; restoring twice never creates duplicates.
+## ☁ Backup and restore
 
-**⬆ App updates**
-*Settings → App updates* checks GitHub for a newer release and opens the download.
+A single password-encrypted backup holds your files, notes, contacts and links.
 
-## 🔄 Updating without losing data
-Releases are signed with one fixed key. When you download a newer APK Android shows **Update** (not *Install*) and keeps your vault, settings and files. Always make a backup first for peace of mind.
+- Save it to a folder, share it as a file, or upload it to your own Google Drive
+- Backups are verified before they are saved
+- Restoring the same backup twice does not create duplicates
+- The decoy vault, Bin items, intruder photos, PINs and settings are **not** included
 
-## 🛡 How your data is protected
-| What | How |
+## 🛡 Security
+
+| Data | Protection |
 |---|---|
-| Files, photos, videos | AES-256-GCM (AndroidX `EncryptedFile`) |
-| Names, notes, contacts, links | AES-256-GCM with a non-exportable Android Keystore key |
-| PIN & answers | salted PBKDF2-HMAC-SHA256 in `EncryptedSharedPreferences` |
-| Backups | AES-256-GCM, key from PBKDF2 (150 000 rounds) of your password; every 256 KB chunk is authenticated |
-| Network | Only the manual "Check for updates" button talks to the internet (one request to the public GitHub API). No personal data is sent |
+| Files, photos and videos | AES-256-GCM (AndroidX `EncryptedFile`) |
+| Names, notes, contacts and links | AES-256-GCM with an Android Keystore key |
+| PINs and security answer | Salted PBKDF2-HMAC-SHA256 in encrypted preferences |
+| Backups | AES-256-GCM, key derived from your password with PBKDF2 (150,000 rounds) |
 
-Good to know: the vault is on-device. If you lose the phone or reinstall the app without a backup, the data cannot be recovered. A hidden icon relies on the dialer code `*#*#7777#*#*`, which some phones block, so test it first.
+The internet is used only for manual update checks (GitHub) and optional Google Drive backup. See the [Privacy Policy](https://mayanksoni27.github.io/HidexApp/privacy.html).
 
-## 🛠 Build it yourself
-- **GitHub Actions:** push to `main` → the *Build APK* workflow produces `app-release` under *Actions → run → Artifacts*. Publishing a **Release** attaches the APK to it automatically.
-- **Android Studio:** open the folder, JDK 17, run. Or `./gradlew assembleDebug`.
+> ⚠️ Your vault lives on your device. If you lose the phone or uninstall the app without a backup, the data cannot be recovered. Some phones block the dialler code, so test it before hiding the icon.
 
-### One-time signing setup (so updates install over each other)
-1. Create a keystore (or use the one generated for you) and add four repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (*Settings → Secrets and variables → Actions*).
-2. Keep the keystore file safe. Without it you can never ship an update that installs over the old one.
-3. Raise `versionCode` / `versionName` in `app/build.gradle.kts` for every new release.
+## 🔄 Updating
 
-## 🧱 Tech
-Kotlin · Jetpack Compose (Material 3, Material You) · MVVM + clean layers · Room · AndroidX Security Crypto · Biometric · Media3 / ExoPlayer · CameraX. Min SDK 26 · Target SDK 34.
+Go to **Settings → App updates**, or download the newest release. Updates signed with the same key install over the existing app and keep your data. Back up before updating.
+
+## 🛠 Building from source
+
+**Android Studio:** open the project with JDK 17 and run, or use `./gradlew assembleDebug`.
+
+**GitHub Actions:** a push to `main` runs the *Build APK* workflow. Publishing a release attaches the APK.
+
+For signed releases, add these repository secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Keep the keystore safe, and raise `versionCode` and `versionName` for every release.
+
+## 🧱 Tech stack
+
+Kotlin, Jetpack Compose (Material 3), MVVM, Room, AndroidX Security Crypto, Biometric, Media3 and CameraX. Min SDK 26, target SDK 34.
+
+## 📬 Contact
+
+Report bugs through [GitHub Issues](https://github.com/mayanksoni27/HidexApp/issues) or email hello.mayanksoni@gmail.com.
