@@ -37,7 +37,7 @@ import androidx.security.crypto.MasterKey
 import com.privacyvault.app.ui.util.armGuard
 import org.json.JSONArray
 
-private data class Site(val title: String, val url: String)
+internal data class Site(val title: String, val url: String)
 
 private val ENGINES = linkedMapOf(
     "Brave Search" to "https://search.brave.com/search?q=",
