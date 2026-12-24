@@ -143,8 +143,8 @@ fun UpdateScreen(onBack: () -> Unit) {
             )
             Text(
                 "Privacy: checking sends a single request to api.github.com asking for the latest release of ${UpdateChecker.REPO}. " +
-                    "No personal data, vault data or device identifiers are sent. Hidex never checks in the background; " +
-                    "it only checks when you tap the button.",
+                    "No personal data, vault data or device identifiers are sent. Hidex checks when you open the vault " +
+                    "and when you tap the button.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

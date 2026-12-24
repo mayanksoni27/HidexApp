@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.activity.compose.setContent
 import com.privacyvault.app.di.AppContainer
+import com.privacyvault.app.ui.components.UpdatePrompt
 import com.privacyvault.app.logic.ShakeSensitivity
 import com.privacyvault.app.security.ShakeDetector
 import com.privacyvault.app.ui.auth.CalculatorScreen
@@ -102,7 +103,10 @@ private fun AppRoot(c: AppContainer) {
                 0 -> SetupScreen()
                 1 -> CalculatorScreen()
                 2 -> LockScreen()
-                else -> VaultNavHost()
+                else -> {
+                    VaultNavHost()
+                    UpdatePrompt()
+                }
             }
         }
     }

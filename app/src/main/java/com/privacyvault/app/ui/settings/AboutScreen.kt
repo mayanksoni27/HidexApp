@@ -6,8 +6,12 @@ import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.widget.Toast
 import androidx.annotation.DrawableRes
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,7 +61,7 @@ import com.privacyvault.app.ui.util.armGuard
 //  APNI DETAILS YAHAN BADLO.
 //  Jo value "" (khali) hogi, wo row About screen par dikhegi hi nahi.
 // =====================================================================================
-private const val DEVELOPER_NAME = "Mayank Soni"
+private const val DEVELOPER_NAME = "Mayank"
 
 // Developer section
 private const val DEVELOPER_WEBSITE = "https://mayanksoni27.github.io/"  // poora link
@@ -68,6 +72,7 @@ private const val DEVELOPER_TELEGRAM = ""           // poora link
 private const val DEVELOPER_EMAIL = "hello.mayanksoni@gmail.com"               // sirf email
 
 // Support section
+private const val SUPPORT_KOFI = "https://ko-fi.com/mayanksoni"
 private const val SUPPORT_BUYMEACOFFEE = ""                          // poora link, jaise "https://buymeacoffee.com/mayank"
 private const val SUPPORT_PATREON = ""                               // poora link
 private const val SUPPORT_UPI_ID = "mayanksoni27@upi"                        // sirf UPI ID
@@ -78,7 +83,8 @@ private class AboutLink(
     val title: String,
     val subtitle: String,
     val uri: String,
-    @DrawableRes val iconRes: Int = 0   // brand logo ho to yahan, tab icon null rakho
+    @DrawableRes val iconRes: Int = 0,  // brand logo ho to yahan, tab icon null rakho
+    val copyText: String? = null        // press-and-hold par copy hoga
 )
 
 private fun String.shortLink(): String =
@@ -111,7 +117,7 @@ fun AboutScreen(onBack: () -> Unit) {
             add(AboutLink(Icons.Filled.Send, "Telegram", DEVELOPER_TELEGRAM.shortLink(), DEVELOPER_TELEGRAM))
         }
         if (DEVELOPER_EMAIL.isNotBlank()) {
-            add(AboutLink(Icons.Filled.Email, "Email", DEVELOPER_EMAIL, "mailto:$DEVELOPER_EMAIL"))
+            add(AboutLink(Icons.Filled.Email, "Email", DEVELOPER_EMAIL, "mailto:$DEVELOPER_EMAIL", copyText = DEVELOPER_EMAIL))
         }
     }
     val supportLinks = buildList {
@@ -125,9 +131,13 @@ fun AboutScreen(onBack: () -> Unit) {
             add(
                 AboutLink(
                     Icons.Filled.AccountBalanceWallet, "UPI", SUPPORT_UPI_ID,
-                    "upi://pay?pa=${Uri.encode(SUPPORT_UPI_ID)}&pn=${Uri.encode(DEVELOPER_NAME)}"
+                    "upi://pay?pa=${Uri.encode(SUPPORT_UPI_ID)}&pn=${Uri.encode(DEVELOPER_NAME)}",
+                    copyText = SUPPORT_UPI_ID
                 )
             )
+        }
+        if (SUPPORT_KOFI.isNotBlank()) {
+            add(AboutLink(Icons.Filled.LocalCafe, "Ko-fi", SUPPORT_KOFI.shortLink(), SUPPORT_KOFI))
         }
         if (SUPPORT_PAYPAL.isNotBlank()) {
             add(AboutLink(null, "PayPal", SUPPORT_PAYPAL.shortLink(), SUPPORT_PAYPAL, R.drawable.ic_brand_paypal))
@@ -244,6 +254,7 @@ private fun groupShape(index: Int, count: Int): RoundedCornerShape {
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun AboutLinkCard(link: AboutLink, shape: RoundedCornerShape) {
     val ctx = LocalContext.current
@@ -272,7 +283,15 @@ private fun AboutLinkCard(link: AboutLink, shape: RoundedCornerShape) {
                 Text(link.title, fontWeight = FontWeight.SemiBold)
             },
             supportingContent = { Text(link.subtitle) },
-            modifier = Modifier.clickable {
+            modifier = Modifier.combinedClickable(
+                onLongClick = link.copyText?.let { text ->
+                    {
+                        val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(ClipData.newPlainText(link.title, text))
+                        Toast.makeText(ctx, "${link.title} copied", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            ) {
                 val action = if (link.uri.startsWith("mailto:", ignoreCase = true)) {
                     Intent.ACTION_SENDTO
                 } else {

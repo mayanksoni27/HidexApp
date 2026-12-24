@@ -62,7 +62,7 @@ A single password-encrypted backup holds your files, notes, contacts and links.
 | PINs and security answer | Salted PBKDF2-HMAC-SHA256 in encrypted preferences |
 | Backups | AES-256-GCM, key derived from your password with PBKDF2 (150,000 rounds) |
 
-The internet is used only for manual update checks (GitHub) and optional Google Drive backup. See the [Privacy Policy](https://mayanksoni27.github.io/HidexApp/privacy.html).
+The internet is used only for update checks (GitHub) and optional Google Drive backup. See the [Privacy Policy](https://mayanksoni27.github.io/HidexApp/privacy.html).
 
 > ⚠️ Your vault lives on your device. If you lose the phone or uninstall the app without a backup, the data cannot be recovered. Some phones block the dialler code, so test it before hiding the icon.
 
