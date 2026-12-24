@@ -14,7 +14,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 9
-        versionName = "1.7.0"
+        versionName = "1.6.2"
     }
 
     // Release signing: the keystore comes from GitHub Secrets (see README). Without it we fall back to the debug key,
