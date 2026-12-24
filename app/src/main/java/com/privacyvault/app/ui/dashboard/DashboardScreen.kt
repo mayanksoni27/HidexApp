@@ -245,6 +245,21 @@ fun DashboardScreen(onNavigate: (String) -> Unit) {
                 }
             }
 
+            if (!isDecoy) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Card(
+                        onClick = { onNavigate(Routes.BROWSER) },
+                        colors = CardDefaults.cardColors(containerColor = scheme.primary),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(Modifier.padding(20.dp)) {
+                            Text("Private Browser", style = MaterialTheme.typography.titleMedium, color = scheme.onPrimary)
+                            Text("Data is cleared when you close or lock", style = MaterialTheme.typography.bodySmall, color = scheme.onPrimary)
+                        }
+                    }
+                }
+            }
+
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Card(
                     onClick = { onNavigate(Routes.BIN) },

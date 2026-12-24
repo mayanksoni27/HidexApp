@@ -1,5 +1,6 @@
 package com.privacyvault.app.ui.navigation
 
+import com.privacyvault.app.ui.browser.BrowserScreen
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -48,6 +49,7 @@ object Routes {
     const val BACKUP = "backup"
     const val UPDATE = "update"
     const val ABOUT = "about"
+    const val BROWSER = "browser"
 }
 
 @Composable
@@ -115,6 +117,7 @@ fun VaultNavHost() {
         composable(Routes.LINKS) { LinksScreen(onBack = back) }
         composable(Routes.BACKUP) { BackupScreen(onBack = back) }
         composable(Routes.UPDATE) { UpdateScreen(onBack = back) }
+        composable(Routes.BROWSER) { BrowserScreen(onBack = back) }
         composable(Routes.ABOUT) { AboutScreen(onBack = back) }
         composable(
             Routes.VIDEO,

@@ -16,6 +16,14 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     val prefs = c.prefs
 
     /** Returns an error message, or null on success. */
+    fun changeQuestion(pin: String, question: String, answer: String): String? {
+        if (!c.prefs.verifyPin(pin)) return "Current PIN is incorrect"
+        if (question.isBlank()) return "Please write your security question"
+        if (answer.trim().length < 3) return "Answer must be at least 3 characters"
+        c.prefs.setQuestion(question.trim(), answer)
+        return null
+    }
+
     fun changePin(old: String, newPin: String): String? {
         if (!c.prefs.verifyPin(old)) return "Current PIN is incorrect"
         if (newPin.length !in 4..6) return "New PIN must be 4–6 digits"

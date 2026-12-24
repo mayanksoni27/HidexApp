@@ -46,7 +46,6 @@ fun SetupScreen() {
     var confirm by remember { mutableStateOf("") }
     var question by remember { mutableStateOf(QUESTIONS[0]) }
     var answer by remember { mutableStateOf("") }
-    var menu by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -65,16 +64,7 @@ fun SetupScreen() {
         PinField(pin, "PIN (4–6 digits)", { pin = it })
         PinField(confirm, "Confirm PIN", { confirm = it })
 
-        Column(Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(question, maxLines = 1)
-            }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                QUESTIONS.forEach { q ->
-                    DropdownMenuItem(text = { Text(q) }, onClick = { question = q; menu = false })
-                }
-            }
-        }
+        QuestionPicker(question) { question = it }
         OutlinedTextField(
             value = answer, onValueChange = { answer = it }, label = { Text("Your answer") },
             singleLine = true, modifier = Modifier.fillMaxWidth()
@@ -85,12 +75,40 @@ fun SetupScreen() {
                 error = when {
                     pin.length !in 4..6 -> "PIN must be 4–6 digits"
                     pin != confirm -> "PINs don't match"
-                    answer.isBlank() -> "Please answer the security question"
+                    question.isBlank() -> "Please write your security question"
+                    answer.trim().length < 3 -> "Answer must be at least 3 characters"
                     else -> null
                 }
-                if (error == null) vm.setup(pin, question, answer)
+                if (error == null) vm.setup(pin, question.trim(), answer)
             },
             modifier = Modifier.fillMaxWidth().height(52.dp)
         ) { Text("Create vault") }
+    }
+}
+
+/** Ready-made sawal ya apna khud ka sawal. */
+@Composable
+fun QuestionPicker(question: String, onChange: (String) -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    var custom by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { menu = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (custom) "My own question" else question, maxLines = 1)
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            QUESTIONS.forEach { q ->
+                DropdownMenuItem(text = { Text(q) }, onClick = { custom = false; onChange(q); menu = false })
+            }
+            DropdownMenuItem(
+                text = { Text("Write my own question") },
+                onClick = { custom = true; onChange(""); menu = false }
+            )
+        }
+        if (custom) {
+            OutlinedTextField(
+                value = question, onValueChange = onChange, label = { Text("Your question") },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }

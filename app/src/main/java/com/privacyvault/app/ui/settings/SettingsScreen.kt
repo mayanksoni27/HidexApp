@@ -1,5 +1,8 @@
 package com.privacyvault.app.ui.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedTextField
+import com.privacyvault.app.ui.auth.QuestionPicker
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -72,7 +75,7 @@ import com.privacyvault.app.ui.util.vaultApp
 import kotlinx.coroutines.delay
 import kotlin.math.sqrt
 
-private enum class Dlg { NONE, CHANGE_PIN, DECOY, THEME, DELAY, SHAKE }
+private enum class Dlg { NONE, CHANGE_PIN, QUESTION, DECOY, THEME, DELAY, SHAKE }
 
 private val DELAYS = listOf(0 to "Immediately", 15 to "After 15 seconds", 30 to "After 30 seconds", 60 to "After 1 minute", 300 to "After 5 minutes")
 
@@ -122,6 +125,7 @@ fun SettingsScreen(
                         bio && bioAvailable, enabled = bioAvailable
                     ) { vm.prefs.setBiometric(it) }
                     ClickRow(Icons.Filled.Password, "Change PIN", "Update your 4–6 digit PIN") { dlg = Dlg.CHANGE_PIN }
+                    ClickRow(Icons.Filled.Password, "Security question", "Used when you forget your PIN") { dlg = Dlg.QUESTION }
                     ClickRow(
                         Icons.Filled.Visibility, "Decoy vault PIN",
                         if (decoyOn) "On · tap to change or remove" else "A second PIN that opens an empty dummy vault"
@@ -194,6 +198,7 @@ fun SettingsScreen(
 
     when (dlg) {
         Dlg.CHANGE_PIN -> PinChangeDialog(vm) { dlg = Dlg.NONE }
+        Dlg.QUESTION -> QuestionDialog(vm) { dlg = Dlg.NONE }
         Dlg.DECOY -> DecoyDialog(vm, decoyOn) { dlg = Dlg.NONE }
         Dlg.THEME -> ChoiceDialog(
             "Theme", listOf(0 to "Follow system", 1 to "Light", 2 to "Dark"), theme,
@@ -342,6 +347,39 @@ private fun ShakeDialog(vm: SettingsViewModel, sens: Int, onDismiss: () -> Unit)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } }
+    )
+}
+
+@Composable
+private fun QuestionDialog(vm: SettingsViewModel, onDismiss: () -> Unit) {
+    var pin by remember { mutableStateOf("") }
+    var question by remember { mutableStateOf("What was the name of your first pet?") }
+    var answer by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Security question") },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                PinField(pin, "Current PIN", { pin = it })
+                QuestionPicker(question) { question = it }
+                OutlinedTextField(
+                    value = answer, onValueChange = { answer = it }, label = { Text("Your answer") },
+                    singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                error = vm.changeQuestion(pin, question, answer)
+                if (error == null) onDismiss()
+            }) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
 

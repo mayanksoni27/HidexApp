@@ -66,7 +66,7 @@ class VaultRepository(
         isVideo = isVideo, hasThumb = hasThumb, addedAt = addedAt, category = category, favorite = favorite
     )
 
-    suspend fun importUri(uri: Uri, space: Int, category: Int): Boolean = withContext(Dispatchers.IO) {
+    suspend fun importUri(uri: Uri, space: Int, category: Int, newName: String? = null, newMime: String? = null): Boolean = withContext(Dispatchers.IO) {
         try {
             val resolver = context.contentResolver
             var name = "file_${System.currentTimeMillis()}"
@@ -76,7 +76,8 @@ class VaultRepository(
                     if (ni >= 0) c.getString(ni)?.let { name = it }
                 }
             }
-            val mime = resolver.getType(uri) ?: "application/octet-stream"
+            newName?.let { name = it }
+            val mime = newMime ?: resolver.getType(uri) ?: "application/octet-stream"
             val id = crypto.newId()
             val written = resolver.openInputStream(uri)?.use { crypto.encryptStream(it, crypto.vaultFile(id)) }
                 ?: return@withContext false
@@ -191,6 +192,8 @@ class VaultRepository(
     suspend fun trashFile(id: String) = withContext(Dispatchers.IO) {
         fileDao.setDeleted(id, System.currentTimeMillis())
     }
+
+    suspend fun deleteNow(id: String) = withContext(Dispatchers.IO) { removeFilePermanently(id) }
 
     private suspend fun removeFilePermanently(id: String) {
         crypto.vaultFile(id).delete()
