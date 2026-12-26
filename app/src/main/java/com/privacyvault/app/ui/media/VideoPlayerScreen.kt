@@ -118,7 +118,7 @@ private fun fmt(ms: Long): String {
  * pinch zoom, loop, mute, brightness (left swipe) + volume (right swipe), screen lock, previous/next video.
  */
 @Composable
-fun VideoPlayerScreen(id: String, onBack: () -> Unit, space: Int? = null) {
+fun VideoPlayerScreen(id: String, onBack: () -> Unit, space: Int? = null, hidden: Set<String> = emptySet()) {
     val ctx = LocalContext.current
     val activity = ctx.findActivity()
     val container = ctx.vaultApp().container
@@ -126,7 +126,7 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit, space: Int? = null) {
 
     val playlist by produceState<List<VaultItem>>(emptyList()) {
         value = repo.files(space ?: container.session.space(), Category.MEDIA).first()
-            .filter { it.isVideo }.sortedByDescending { it.addedAt }
+            .filter { it.isVideo && (it.id == id || it.id !in hidden) }.sortedByDescending { it.addedAt }
     }
     var currentId by rememberSaveable { mutableStateOf(id) }
     val index = playlist.indexOfFirst { it.id == currentId }

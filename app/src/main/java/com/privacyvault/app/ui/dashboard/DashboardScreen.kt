@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
@@ -42,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -202,8 +204,8 @@ fun DashboardScreen(onNavigate: (String) -> Unit) {
                     "Photos & Videos",
                     s.media,
                     Icons.Filled.Image,
-                    scheme.primaryContainer,
-                    scheme.onPrimaryContainer
+                    Color(0xFF4F46C8),
+                    Color.White
                 ) {
                     onNavigate(Routes.PHOTOS)
                 }
@@ -238,8 +240,8 @@ fun DashboardScreen(onNavigate: (String) -> Unit) {
                     "Secure Notes",
                     s.notes,
                     Icons.Filled.StickyNote2,
-                    scheme.surfaceVariant,
-                    scheme.onSurfaceVariant
+                    Color(0xFF8A5A0B),
+                    Color.White
                 ) {
                     onNavigate(Routes.NOTES)
                 }
@@ -249,12 +251,21 @@ fun DashboardScreen(onNavigate: (String) -> Unit) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Card(
                         onClick = { onNavigate(Routes.BROWSER) },
-                        colors = CardDefaults.cardColors(containerColor = scheme.primary),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(Modifier.padding(20.dp)) {
-                            Text("Private Browser", style = MaterialTheme.typography.titleMedium, color = scheme.onPrimary)
-                            Text("Data is cleared when you close or lock", style = MaterialTheme.typography.bodySmall, color = scheme.onPrimary)
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .background(Brush.horizontalGradient(listOf(Color(0xFFB23A12), Color(0xFF7A1F5C))))
+                                .padding(20.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Filled.Shield, null, Modifier.size(32.dp), tint = Color.White)
+                            Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+                                Text("Private Browser", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                                Text("Data is cleared when you close or lock", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                            }
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Color.White)
                         }
                     }
                 }

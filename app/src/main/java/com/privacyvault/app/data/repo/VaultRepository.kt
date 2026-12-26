@@ -66,7 +66,7 @@ class VaultRepository(
         isVideo = isVideo, hasThumb = hasThumb, addedAt = addedAt, category = category, favorite = favorite
     )
 
-    suspend fun importUri(uri: Uri, space: Int, category: Int, newName: String? = null, newMime: String? = null): Boolean = withContext(Dispatchers.IO) {
+    suspend fun importUri(uri: Uri, space: Int, category: Int, newName: String? = null, newMime: String? = null, onId: (String) -> Unit = {}): Boolean = withContext(Dispatchers.IO) {
         try {
             val resolver = context.contentResolver
             var name = "file_${System.currentTimeMillis()}"
@@ -91,6 +91,7 @@ class VaultRepository(
                     hasThumb = true
                 }
             }
+            onId(id) // called before the item shows up in any list
             fileDao.insert(
                 VaultFileEntity(
                     id = id, space = space, category = category,

@@ -13,8 +13,8 @@ android {
         applicationId = "com.privacyvault.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 10
-        versionName = "1.7.0"
+        versionCode = 11
+        versionName = "1.7.5"
     }
 
     // Release signing: the keystore comes from GitHub Secrets (see README). Without it we fall back to the debug key,
@@ -68,6 +68,8 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     // Optional Google Drive backup (Google sign-in / Drive consent only; no Drive SDK, the upload uses plain HTTPS)
     implementation("com.google.android.gms:play-services-auth:21.2.0")
+    // QR scanner screen from Google Play services (no camera permission needed in this app)
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     implementation("androidx.navigation:navigation-compose:2.7.7")
 
     implementation("androidx.room:room-runtime:2.6.1")
