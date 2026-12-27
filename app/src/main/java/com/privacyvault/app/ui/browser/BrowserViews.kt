@@ -31,105 +31,23 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
+/** color 0: the site's own icon, -1: picture from the gallery, 1..n: first letter in that colour. */
 @Composable
 internal fun SiteIcon(site: Site, size: Int = 56) {
     val image = remember(site.icon) {
-        if (site.icon.isEmpty()) null
-        else runCatching { Base64.decode(site.icon, Base64.NO_WRAP).let { decodeScaled(it, 256) } }.getOrNull()
+        if (site.icon.length < 2) null
+        else runCatching { decodeScaled(Base64.decode(site.icon, Base64.NO_WRAP), 256) }.getOrNull()
     }
     Box(
         Modifier.size(size.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center
     ) {
-        if (image != null) Image(image.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (image != null && site.color == -1) Image(image.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        else if (image != null) Image(image.asImageBitmap(), null, Modifier.size((size / 2 + 4).dp).clip(RoundedCornerShape(6.dp)))
         else Text(
             site.title.take(1).uppercase(), style = MaterialTheme.typography.titleLarge,
-            color = if (site.color == 0) MaterialTheme.colorScheme.primary else ACCENTS[(site.color - 1) % ACCENTS.size]
+            color = if (site.color <= 0) MaterialTheme.colorScheme.primary else ACCENTS[(site.color - 1) % ACCENTS.size]
         )
-    }
-}
-
-@Composable
-internal fun SearchPill(engine: String, onClick: () -> Unit, onMic: () -> Unit, onScan: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().height(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onClick).padding(start = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-            Text(engine.take(1), color = MaterialTheme.colorScheme.onPrimary)
-        }
-        Text("Search or type URL", Modifier.weight(1f).padding(start = 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        IconButton(onClick = onMic) { Icon(Icons.Filled.Mic, "Voice search") }
-        IconButton(onClick = onScan) { Icon(Icons.Filled.QrCodeScanner, "Scan QR code") }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun HomePage(
-    theme: ThemeState,
-    engine: String,
-    shortcuts: List<Site>,
-    onSearch: () -> Unit,
-    onMic: () -> Unit,
-    onScan: () -> Unit,
-    onOpen: (Site) -> Unit,
-    onHold: (Int) -> Unit,
-    onAdd: () -> Unit,
-    onPanel: (String) -> Unit
-) {
-    Box(Modifier.fillMaxSize()) {
-        Wallpaper(theme, Modifier.fillMaxSize())
-        val onWall = if (theme.wall != 0) Color.White else MaterialTheme.colorScheme.onBackground
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Spacer(Modifier.height(32.dp))
-            Icon(Icons.Filled.Shield, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
-            Text("Hidex", style = MaterialTheme.typography.headlineLarge, color = onWall)
-            Text("Private browsing", style = MaterialTheme.typography.bodyMedium, color = onWall)
-            SearchPill(engine, onSearch, onMic, onScan)
-            (0..shortcuts.size).toList().chunked(4).forEach { row ->
-                Row(Modifier.fillMaxWidth()) {
-                    row.forEach { i ->
-                        val site = shortcuts.getOrNull(i)
-                        Column(
-                            Modifier.weight(1f).combinedClickable(
-                                onClick = { if (site == null) onAdd() else onOpen(site) },
-                                onLongClick = { if (site != null) onHold(i) }
-                            ),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            if (site != null) SiteIcon(site)
-                            else Box(Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.Add, "Add shortcut")
-                            }
-                            Text(site?.title ?: "Add", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = onWall)
-                        }
-                    }
-                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
-            Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-                Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                    Quick(Icons.Filled.Star, "Bookmarks") { onPanel("Bookmarks") }
-                    Quick(Icons.Filled.History, "History") { onPanel("History") }
-                    Quick(Icons.Filled.Download, "Downloads") { onPanel("Downloads") }
-                    Quick(Icons.Filled.Palette, "Themes") { onPanel("Themes") }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun Quick(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Column(Modifier.clickable(onClick = onClick).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-        Text(label, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -216,26 +134,50 @@ internal fun SearchPage(
 @Composable
 internal fun SiteDialog(title: String, start: Site, engine: String, onDismiss: () -> Unit, onDelete: (() -> Unit)?, onSave: (Site) -> Unit) {
     var site by remember { mutableStateOf(start) }
-    val pick = rememberImagePicker(256) { site = site.copy(icon = Base64.encodeToString(it, Base64.NO_WRAP)) }
+    val pick = rememberImagePicker(256) { site = site.copy(icon = Base64.encodeToString(it, Base64.NO_WRAP), color = -1) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        icon = { SiteIcon(site) },
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SiteIcon(site)
-                    TextButton(onClick = pick) { Text("Upload icon") }
-                    TextButton(onClick = { site = site.copy(icon = "", color = site.color % ACCENTS.size + 1) }) { Text("Colour") }
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Logo")
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(
+                        selected = site.color == 0, label = { Text("Auto") },
+                        onClick = { site = site.copy(icon = "", color = 0) }
+                    )
+                    FilterChip(
+                        selected = site.color == -1, label = { Text("Gallery") },
+                        leadingIcon = { Icon(Icons.Filled.Image, null) }, onClick = pick
+                    )
+                    FilterChip(
+                        selected = site.color > 0, label = { Text("Letter") },
+                        onClick = { site = site.copy(icon = "", color = if (site.color > 0) site.color % ACCENTS.size + 1 else 1) }
+                    )
                 }
-                OutlinedTextField(site.title, { site = site.copy(title = it) }, label = { Text("Name") }, singleLine = true)
-                OutlinedTextField(site.url, { site = site.copy(url = it) }, label = { Text("Address") }, singleLine = true)
-                if (onDelete != null) TextButton(onClick = onDelete) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                OutlinedTextField(
+                    site.title, { site = site.copy(title = it) }, label = { Text("Name") }, singleLine = true,
+                    leadingIcon = { Icon(Icons.Filled.Edit, null) }
+                )
+                OutlinedTextField(
+                    site.url, { site = site.copy(url = it) }, label = { Text("Address") }, singleLine = true,
+                    leadingIcon = { Icon(Icons.Filled.Link, null) }
+                )
+                if (onDelete != null) TextButton(onClick = onDelete) {
+                    Icon(Icons.Filled.Delete, null, tint = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                if (site.title.isNotBlank() && site.url.isNotBlank())
-                    onSave(site.copy(title = site.title.trim(), url = toUrl(site.url, engine)))
+                if (site.title.isNotBlank() && site.url.isNotBlank()) {
+                    val url = toUrl(site.url, engine)
+                    // A new address needs a new automatic logo.
+                    val icon = if (site.color == 0 && url != start.url) "" else site.icon
+                    onSave(site.copy(title = site.title.trim(), url = url, icon = icon))
+                }
             }) { Text("Save") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }

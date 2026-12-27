@@ -23,7 +23,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -172,9 +174,10 @@ internal fun PinGate(lock: DownloadLock, onCancel: () -> Unit, onOk: () -> Unit)
                     }) { Text("Continue") }
                 } else {
                     Text(
-                        if (!creating) "Enter download PIN" else if (first.isEmpty()) "Set a download PIN" else "Enter the PIN again",
+                        if (!creating) "Downloads locked" else if (first.isEmpty()) "Set a download PIN" else "Enter the PIN again",
                         style = MaterialTheme.typography.titleLarge
                     )
+                    if (!creating) Text("Enter your download PIN, then tap ✓", style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         repeat(6) { i ->
                             Box(
@@ -232,9 +235,19 @@ internal fun DownloadSheet(
             Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Download", style = MaterialTheme.typography.titleLarge)
+            val isFile = sources.firstOrNull()?.first == "File"
+            Text(if (isFile) "Download file" else "Download video", style = MaterialTheme.typography.titleLarge)
             sources.forEachIndexed { i, (label, _) ->
-                Row(Modifier.fillMaxWidth().clickable { chosen = i }, verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        .border(
+                            2.dp,
+                            if (chosen == i) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(16.dp)
+                        )
+                        .clickable { chosen = i }.padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     RadioButton(chosen == i, { chosen = i })
                     Text(label, maxLines = 1)
                 }
@@ -243,7 +256,7 @@ internal fun DownloadSheet(
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text("Lock this download")
+                        Text(if (isFile) "Lock this file" else "Lock this video")
                         Text("PIN or fingerprint to open", style = MaterialTheme.typography.bodySmall)
                     }
                     Switch(locked, { locked = it })
@@ -327,39 +340,50 @@ internal fun DownloadsPanel(store: Store, lock: DownloadLock) {
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Text(if (all.isEmpty()) "No downloads yet" else "Downloads", Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
-            Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("All", "Videos", "Files", "Locked").forEach {
-                    FilterChip(selected = filter == it, onClick = { filter = it }, label = { Text(it) })
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    "All" to Icons.Filled.Apps, "Videos" to Icons.Filled.VideoLibrary,
+                    "Files" to Icons.Filled.Description, "Locked" to Icons.Filled.Lock
+                ).forEach { (name, icon) ->
+                    FilterChip(
+                        selected = filter == name, onClick = { filter = name }, label = { Text(name) },
+                        leadingIcon = { Icon(icon, null, Modifier.size(16.dp)) }
+                    )
                 }
             }
         }
         items(shown, key = { it.id }) { f ->
             val locked = f.id in lock.ids
-            ListItem(
-                leadingContent = { Thumb(f, locked) },
-                headlineContent = { Text(if (locked) (if (f.isVideo) "Locked video" else "Locked file") else f.name, maxLines = 2) },
-                supportingContent = { Text(formatSize(f.size)) },
-                trailingContent = { IconButton(onClick = { menuFor = f }) { Icon(Icons.Filled.MoreVert, "Options") } },
-                modifier = Modifier.clickable { openItem(f) }
-            )
+            Group {
+                ListItem(
+                    leadingContent = { Thumb(f, locked) },
+                    headlineContent = { Text(if (locked) (if (f.isVideo) "Locked video" else "Locked file") else f.name, maxLines = 2) },
+                    supportingContent = { Text(formatSize(f.size)) },
+                    trailingContent = { IconButton(onClick = { menuFor = f }) { Icon(Icons.Filled.MoreVert, "Options") } },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    modifier = Modifier.clickable { openItem(f) }
+                )
+            }
         }
     }
 
     menuFor?.let { f ->
         val locked = f.id in lock.ids
         @Composable
-        fun option(label: String, onClick: () -> Unit) =
-            ListItem(headlineContent = { Text(label) }, modifier = Modifier.clickable { menuFor = null; onClick() })
+        fun option(icon: ImageVector, label: String, onClick: () -> Unit) =
+            Option(icon, label) { menuFor = null; onClick() }
 
         ModalBottomSheet(onDismissRequest = { menuFor = null }) {
             Column(Modifier.navigationBarsPadding()) {
-                if (locked) option("Unlock this file") { pending = { lock.set(f.id, false) } }
-                else option("Lock this file") {
-                    if (lock.hasPin) lock.set(f.id, true) else pending = { lock.set(f.id, true) }
+                Group {
+                    if (locked) option(Icons.Filled.LockOpen, "Unlock this file") { pending = { lock.set(f.id, false) } }
+                    else option(Icons.Filled.Lock, "Lock this file") {
+                        if (lock.hasPin) lock.set(f.id, true) else pending = { lock.set(f.id, true) }
+                    }
+                    option(Icons.Filled.Edit, "Rename") { guarded(f) { renaming = f } }
+                    option(Icons.Filled.SaveAlt, "Save to phone") { guarded(f) { save(f) } }
+                    option(Icons.Filled.Delete, "Delete") { guarded(f) { scope.launch { repo.deleteNow(f.id); lock.set(f.id, false) } } }
                 }
-                option("Rename") { guarded(f) { renaming = f } }
-                option("Save to phone") { guarded(f) { save(f) } }
-                option("Delete") { guarded(f) { scope.launch { repo.deleteNow(f.id); lock.set(f.id, false) } } }
             }
         }
     }

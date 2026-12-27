@@ -14,7 +14,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.*
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -157,13 +158,13 @@ internal fun ThemePanel(theme: ThemeState) {
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Themes", style = MaterialTheme.typography.headlineSmall)
-        Section("Mode")
+        Section("Mode", Icons.Filled.Contrast)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("System", "Light", "Dark", "AMOLED").forEachIndexed { i, name ->
                 FilterChip(selected = theme.mode == i, onClick = { theme.set(m = i) }, label = { Text(name) })
             }
         }
-        Section("Accent colour")
+        Section("Accent colour", Icons.Filled.Palette)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             ACCENTS.forEachIndexed { i, c ->
                 Box(Modifier.size(44.dp).clip(CircleShape).background(c).clickable { theme.set(a = i) }, contentAlignment = Alignment.Center) {
@@ -171,7 +172,7 @@ internal fun ThemePanel(theme: ThemeState) {
                 }
             }
         }
-        Section("Wallpapers")
+        Section("Wallpapers", Icons.Filled.Wallpaper)
         (listOf("None" to listOf(Color(0xFF111318), Color(0xFF111318))) + WALLS).chunked(3).forEachIndexed { r, row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEachIndexed { c, (name, colors) ->
@@ -189,8 +190,8 @@ internal fun ThemePanel(theme: ThemeState) {
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        Section("Your own theme")
-        OutlinedButton(onClick = pick, modifier = Modifier.fillMaxWidth()) { Text("Upload photo from gallery") }
+        Section("Your own theme", Icons.Filled.AddPhotoAlternate)
+        OutlinedButton(onClick = pick, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Image, null); Text("  Upload photo from gallery") }
         if (theme.wall == -1) {
             Text("Background dim: ${theme.dim}%")
             Slider(theme.dim.toFloat(), { theme.set(d = it.toInt()) }, valueRange = 0f..80f)
@@ -203,10 +204,12 @@ internal fun ThemePanel(theme: ThemeState) {
             wallFile(ctx).delete()
             theme.photo = null
             theme.set(2, 0, 0, 40, false)
-        }) { Text("Reset to default") }
+        }) { Icon(Icons.Filled.RestartAlt, null); Text("  Reset to default") }
     }
 }
 
 @Composable
-internal fun Section(text: String) =
+internal fun Section(text: String, icon: ImageVector? = null) = Row(verticalAlignment = Alignment.CenterVertically) {
+    if (icon != null) Icon(icon, null, Modifier.padding(end = 8.dp).size(18.dp), tint = MaterialTheme.colorScheme.primary)
     Text(text, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
+}

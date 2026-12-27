@@ -37,6 +37,8 @@ import android.speech.RecognizerIntent
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import java.io.ByteArrayInputStream
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.ui.draw.clip
@@ -71,7 +73,7 @@ fun BrowserScreen(onBack: () -> Unit) {
             Site("YouTube", "https://m.youtube.com")
         )))
     }
-    var panel by remember { mutableStateOf("") }
+    var panel by remember { mutableStateOf(store.prefs.getString("resume_panel", "").orEmpty()) }
     var menu by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
     var desktop by remember { mutableStateOf(false) }
@@ -178,8 +180,40 @@ fun BrowserScreen(onBack: () -> Unit) {
         return tab
     }
 
-    val tabs = remember { mutableStateListOf(newTab()) }
-    var index by remember { mutableIntStateOf(0) }
+    // Tabs saved while the browser is open, so unlocking the vault brings you back to the same page.
+    val tabs = remember {
+        val saved = store.list("resume_tabs")
+        mutableStateListOf<WebTab>().apply {
+            if (saved.isEmpty()) add(newTab())
+            else saved.forEach { site ->
+                add(newTab().also { t ->
+                    if (site.url.isNotEmpty()) {
+                        t.url = site.url
+                        t.title = site.title
+                        t.web.loadUrl(site.url)
+                    }
+                })
+            }
+        }
+    }
+    var index by remember { mutableIntStateOf(store.int("resume_index", 0)) }
+    var closed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { Triple(tabs.map { Site(it.title, it.url) }, index, panel) }.collect { (open, at, shown) ->
+            if (!closed) {
+                store.save("resume_tabs", open)
+                store.put("resume_index", at)
+                store.put("resume_panel", shown)
+            }
+        }
+    }
+
+    // Leaving on purpose: nothing to come back to.
+    fun exit() {
+        closed = true
+        store.prefs.edit().remove("resume_tabs").remove("resume_index").remove("resume_panel").apply()
+        onBack()
+    }
     val tab = tabs[index.coerceIn(0, tabs.lastIndex)]
     val atHome = tab.url.isEmpty()
 
@@ -226,6 +260,14 @@ fun BrowserScreen(onBack: () -> Unit) {
     fun saveShortcuts(list: List<Site>) {
         shortcuts = list
         store.save("shortcuts", list)
+    }
+
+    // Shortcuts set to "Auto" get the site's own logo, one time.
+    LaunchedEffect(shortcuts) {
+        shortcuts.filter { it.color == 0 && it.icon.isEmpty() }.forEach { site ->
+            val icon = fetchFavicon(site.url)
+            saveShortcuts(shortcuts.map { if (it.url == site.url && it.color == 0 && it.icon.isEmpty()) it.copy(icon = icon) else it })
+        }
     }
 
     fun copy(url: String) {
@@ -291,7 +333,7 @@ fun BrowserScreen(onBack: () -> Unit) {
             panel.isNotEmpty() -> panel = ""
             !atHome && tab.web.canGoBack() -> tab.web.goBack()
             !atHome -> goHome()
-            else -> onBack()
+            else -> exit()
         }
     }
 
@@ -299,16 +341,21 @@ fun BrowserScreen(onBack: () -> Unit) {
         @Composable
         fun addressBar() {
             Row(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(8.dp),
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 8.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { searching = true }.padding(start = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = onBack) { Icon(Icons.Filled.Close, "Close browser") }
+                Icon(Icons.Filled.Shield, null, tint = Color(0xFFFF6A3D))
                 Text(
-                    if (atHome) "Search or type URL" else tab.url, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable { searching = true }.padding(horizontal = 16.dp, vertical = 12.dp)
+                    if (atHome) "Search ${settings.engine.removeSuffix(" Search")} or type URL" else tab.url,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 14.dp)
                 )
-                if (!atHome) IconButton(onClick = { tab.web.reload() }) { Icon(Icons.Filled.Refresh, "Reload") }
+                if (atHome) {
+                    IconButton(onClick = { listen() }) { Icon(Icons.Filled.Mic, "Voice search") }
+                    IconButton(onClick = { scan() }) { Icon(Icons.Filled.QrCodeScanner, "Scan QR code") }
+                } else IconButton(onClick = { tab.web.reload() }) { Icon(Icons.Filled.Refresh, "Reload") }
             }
         }
 
@@ -318,16 +365,12 @@ fun BrowserScreen(onBack: () -> Unit) {
                     Box(Modifier.statusBarsPadding()) { if (!settings.bottomBar) addressBar() }
                 },
                 bottomBar = {
-                    Column(Modifier.background(MaterialTheme.colorScheme.surfaceVariant).navigationBarsPadding()) {
+                    Column(Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding()) {
                         if (settings.bottomBar) addressBar()
                         Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                            IconButton(onClick = { if (panel.isNotEmpty()) panel = "" else if (tab.web.canGoBack()) tab.web.goBack() else goHome() }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
-                            }
-                            IconButton(onClick = { if (tab.web.canGoForward()) tab.web.goForward() }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowForward, "Forward")
-                            }
                             IconButton(onClick = { goHome() }) { Icon(Icons.Filled.Home, "Home") }
+                            IconButton(onClick = { panel = "Bookmarks" }) { Icon(Icons.Filled.BookmarkBorder, "Bookmarks") }
+                            IconButton(onClick = { searching = true }) { Icon(Icons.Filled.Search, "Search") }
                             TextButton(onClick = { panel = "Tabs" }) { Text("[${tabs.size}]") }
                             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Menu") }
                         }
@@ -381,33 +424,34 @@ fun BrowserScreen(onBack: () -> Unit) {
                             LazyColumn(Modifier.fillMaxSize()) {
                                 item { Text(if (list.isEmpty()) "$panel is empty" else panel, Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge) }
                                 items(list) { site ->
-                                    ListItem(
-                                        headlineContent = { Text(site.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                        supportingContent = { Text(site.url, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                        trailingContent = {
-                                            Row {
-                                                if (!isHistory) IconButton(onClick = { editingBookmark = site }) { Icon(Icons.Filled.Edit, "Edit") }
-                                                IconButton(onClick = {
-                                                    if (isHistory) { history = history - site; if (settings.keepHistory) store.save("history", history) }
-                                                    else { bookmarks = bookmarks - site; store.save("bookmarks", bookmarks) }
-                                                }) { Icon(Icons.Filled.Delete, "Delete") }
-                                            }
-                                        },
-                                        modifier = Modifier.clickable { open(site.url) }
-                                    )
+                                    Group {
+                                        ListItem(
+                                            leadingContent = { SettingIcon(if (isHistory) Icons.Filled.History else Icons.Filled.Star) },
+                                            headlineContent = { Text(site.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                            supportingContent = { Text(site.url, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                            trailingContent = {
+                                                Row {
+                                                    if (!isHistory) IconButton(onClick = { editingBookmark = site }) { Icon(Icons.Filled.Edit, "Edit") }
+                                                    IconButton(onClick = {
+                                                        if (isHistory) { history = history - site; if (settings.keepHistory) store.save("history", history) }
+                                                        else { bookmarks = bookmarks - site; store.save("bookmarks", bookmarks) }
+                                                    }) { Icon(Icons.Filled.Delete, "Delete") }
+                                                }
+                                            },
+                                            modifier = Modifier.clickable { open(site.url) }
+                                        )
+                                    }
                                 }
                             }
                         }
 
                         atHome -> HomePage(
-                            theme, settings.engine, shortcuts,
-                            onSearch = { searching = true },
-                            onMic = { listen() },
-                            onScan = { scan() },
+                            theme, shortcuts,
                             onOpen = { open(it.url) },
                             onHold = { held = it },
-                            onAdd = { editing = -1 },
-                            onPanel = { panel = it }
+                            onReorder = { saveShortcuts(it) },
+                            onAdd = { editing = -1 }
                         )
 
                         else -> key(tab) {
@@ -439,19 +483,38 @@ fun BrowserScreen(onBack: () -> Unit) {
         }
 
         @Composable
-        fun action(icon: ImageVector, label: String, onClick: () -> Unit) = ListItem(
-            headlineContent = { Text(label) },
-            leadingContent = { Icon(icon, null) },
-            modifier = Modifier.clickable { menu = false; held = null; onClick() }
-        )
+        fun action(icon: ImageVector, label: String, onClick: () -> Unit) =
+            Option(icon, label) { menu = false; held = null; onClick() }
+
+        @Composable
+        fun quick(icon: ImageVector, label: String, onClick: () -> Unit) {
+            Column(
+                Modifier.clickable { menu = false; onClick() }.padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                SettingIcon(icon)
+                Text(label, style = MaterialTheme.typography.bodySmall)
+            }
+        }
 
         if (menu) ModalBottomSheet(onDismissRequest = { menu = false }) {
-            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-                action(Icons.Filled.Add, "New tab") { addTab() }
-                action(Icons.Filled.Star, "Bookmarks") { panel = "Bookmarks" }
-                action(Icons.Filled.History, "History") { panel = "History" }
-                action(Icons.Filled.Download, "Downloads") { panel = "Downloads" }
-                if (!atHome) {
+            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                    quick(Icons.AutoMirrored.Filled.ArrowBack, "Back") {
+                        panel = ""
+                        if (tab.web.canGoBack()) tab.web.goBack() else goHome()
+                    }
+                    quick(Icons.AutoMirrored.Filled.ArrowForward, "Forward") { if (tab.web.canGoForward()) tab.web.goForward() }
+                    quick(Icons.Filled.Share, "Share") { if (atHome) toast("Open a page first") else share(tab.url) }
+                    quick(Icons.Filled.Refresh, "Reload") { if (!atHome) tab.web.reload() }
+                }
+                Group { action(Icons.Filled.Add, "New tab") { addTab() } }
+                Group {
+                    action(Icons.Filled.Star, "Bookmarks") { panel = "Bookmarks" }
+                    action(Icons.Filled.History, "History") { panel = "History" }
+                    action(Icons.Filled.Download, "Downloads") { panel = "Downloads" }
+                }
+                if (!atHome) Group {
                     action(Icons.Filled.BookmarkAdd, "Add to bookmarks") {
                         bookmarks = listOf(Site(tab.title.ifEmpty { tab.url }, tab.url)) + bookmarks.filter { it.url != tab.url }
                         store.save("bookmarks", bookmarks)
@@ -470,10 +533,12 @@ fun BrowserScreen(onBack: () -> Unit) {
                     }
                     action(Icons.Filled.VideoLibrary, "Download video") { downloadVideo() }
                     action(Icons.Filled.ContentCopy, "Copy link") { copy(tab.url) }
-                    action(Icons.Filled.Share, "Share") { share(tab.url) }
                 }
-                action(Icons.Filled.Palette, "Themes") { panel = "Themes" }
-                action(Icons.Filled.Settings, "Settings") { panel = "Settings" }
+                Group {
+                    action(Icons.Filled.Palette, "Themes") { panel = "Themes" }
+                    action(Icons.Filled.Settings, "Settings") { panel = "Settings" }
+                    action(Icons.Filled.Close, "Close browser") { exit() }
+                }
             }
         }
 
@@ -482,22 +547,19 @@ fun BrowserScreen(onBack: () -> Unit) {
         if (heldIndex != null && heldSite != null) {
             val i = heldIndex
             val site = heldSite
-            fun move(to: Int) {
-                val list = shortcuts.toMutableList()
-                list.add(to.coerceIn(0, list.lastIndex), list.removeAt(i))
-                saveShortcuts(list)
-            }
             ModalBottomSheet(onDismissRequest = { held = null }) {
-                Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+                Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
                     Text(site.title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
-                    action(Icons.Filled.Tab, "Open in new tab") { addTab(site.url) }
-                    action(Icons.Filled.Edit, "Edit name, address and icon") { editing = i }
-                    action(Icons.Filled.PushPin, "Pin to top") { move(0) }
-                    action(Icons.Filled.KeyboardArrowUp, "Move earlier") { move(i - 1) }
-                    action(Icons.Filled.KeyboardArrowDown, "Move later") { move(i + 1) }
-                    action(Icons.Filled.ContentCopy, "Copy link") { copy(site.url) }
-                    action(Icons.Filled.Share, "Share") { share(site.url) }
-                    action(Icons.Filled.Delete, "Delete") { saveShortcuts(shortcuts.filterIndexed { n, _ -> n != i }) }
+                    Group {
+                        action(Icons.Filled.Tab, "Open in new tab") { addTab(site.url) }
+                        action(Icons.Filled.Edit, "Edit name, address and logo") { editing = i }
+                        action(Icons.Filled.PushPin, "Pin to top") {
+                            saveShortcuts(listOf(site) + shortcuts.filterIndexed { n, _ -> n != i })
+                        }
+                        action(Icons.Filled.ContentCopy, "Copy link") { copy(site.url) }
+                        action(Icons.Filled.Share, "Share") { share(site.url) }
+                        action(Icons.Filled.Delete, "Delete") { saveShortcuts(shortcuts.filterIndexed { n, _ -> n != i }) }
+                    }
                 }
             }
         }

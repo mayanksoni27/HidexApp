@@ -2,13 +2,21 @@
 
 package com.privacyvault.app.ui.browser
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 internal class BrowserSettings(private val store: Store) {
@@ -58,9 +66,11 @@ internal fun SettingsPanel(s: BrowserSettings, apply: () -> Unit, clearData: () 
     }
 
     @Composable
-    fun row(label: String, sub: String = "", trailing: String = "", onClick: () -> Unit) {
+    fun row(icon: ImageVector, label: String, sub: String = "", trailing: String = "", onClick: () -> Unit) {
         if (shows(label)) ListItem(
+            leadingContent = { SettingIcon(icon) },
             headlineContent = { Text(label) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             supportingContent = if (sub.isEmpty()) null else ({ Text(sub) }),
             trailingContent = { Text(trailing) },
             modifier = Modifier.clickable { onClick() }
@@ -68,9 +78,11 @@ internal fun SettingsPanel(s: BrowserSettings, apply: () -> Unit, clearData: () 
     }
 
     @Composable
-    fun toggle(label: String, sub: String, value: Boolean, set: (Boolean) -> Unit) {
+    fun toggle(icon: ImageVector, label: String, sub: String, value: Boolean, set: (Boolean) -> Unit) {
         if (shows(label)) ListItem(
+            leadingContent = { SettingIcon(icon) },
             headlineContent = { Text(label) },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             supportingContent = { Text(sub) },
             trailingContent = { Switch(value, { set(it); changed() }) }
         )
@@ -85,43 +97,55 @@ internal fun SettingsPanel(s: BrowserSettings, apply: () -> Unit, clearData: () 
             shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         )
         header("Search")
+        Group {
         ENGINES.keys.forEach { name ->
             if (shows(name)) ListItem(
+                leadingContent = { SettingIcon(Icons.Filled.Search) },
                 headlineContent = { Text(name) },
+                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                 trailingContent = { RadioButton(s.engine == name, null) },
                 modifier = Modifier.clickable { s.engine = name; changed() }
             )
         }
-        toggle("Search suggestions", "Sends what you type to the search engine", s.suggest) { s.suggest = it }
+        toggle(Icons.Filled.Lightbulb, "Search suggestions", "Sends what you type to the search engine", s.suggest) { s.suggest = it }
+        }
         header("Appearance")
-        row("Themes", "Colours, wallpapers, your photo") { onThemes() }
-        row("Toolbar position", trailing = if (s.bottomBar) "Bottom" else "Top") { s.bottomBar = !s.bottomBar; changed() }
-        row("Text size", "For web pages", "${s.textZoom}%") {
+        Group {
+        row(Icons.Filled.Palette, "Themes", "Colours, wallpapers, your photo") { onThemes() }
+        row(Icons.Filled.VerticalAlignBottom, "Toolbar position", trailing = if (s.bottomBar) "Bottom" else "Top") { s.bottomBar = !s.bottomBar; changed() }
+        row(Icons.Filled.FormatSize, "Text size", "For web pages", "${s.textZoom}%") {
             s.textZoom = when (s.textZoom) { 75 -> 100; 100 -> 125; 125 -> 150; else -> 75 }
             changed()
         }
-        row("Tab layout", trailing = if (s.tabGrid) "Grid" else "List") { s.tabGrid = !s.tabGrid; changed() }
+        row(Icons.Filled.GridView, "Tab layout", trailing = if (s.tabGrid) "Grid" else "List") { s.tabGrid = !s.tabGrid; changed() }
+        }
         header("Privacy and security")
-        toggle("Block ads and trackers", "Basic list", s.blockAds) { s.blockAds = it }
-        toggle("Safe Browsing", "Warn about dangerous sites", s.safe) { s.safe = it }
-        toggle("Third-party cookies", "Off is more private", s.thirdParty) { s.thirdParty = it }
-        toggle("Clear data on close", "Cookies, site data and cache", s.clearOnClose) { s.clearOnClose = it }
-        row("Clear browsing data now", "Cookies, cache and history") { clearData() }
-        row("Always protected", "HTTPS only, pop-ups blocked, camera, mic and location blocked for websites") {}
+        Group {
+        toggle(Icons.Filled.Shield, "Block ads and trackers", "Basic list", s.blockAds) { s.blockAds = it }
+        toggle(Icons.Filled.VerifiedUser, "Safe Browsing", "Warn about dangerous sites", s.safe) { s.safe = it }
+        toggle(Icons.Filled.Cookie, "Third-party cookies", "Off is more private", s.thirdParty) { s.thirdParty = it }
+        toggle(Icons.Filled.DeleteSweep, "Clear data on close", "Cookies, site data and cache", s.clearOnClose) { s.clearOnClose = it }
+        row(Icons.Filled.CleaningServices, "Clear browsing data now", "Cookies, cache and history") { clearData() }
+        row(Icons.Filled.Lock, "Always protected", "HTTPS only, pop-ups blocked, camera, mic and location blocked for websites") {}
+        }
         header("Downloads and history")
-        toggle("Lock new downloads", "Lock switch starts on when you download", s.lockNew) { s.lockNew = it }
-        toggle("Download on Wi-Fi only", "Save mobile data", s.wifiOnly) { s.wifiOnly = it }
-        toggle("Keep history", "Save history after the browser closes", s.keepHistory) { s.keepHistory = it }
-        row("Delete history", trailing = if (s.historyDays > 0) "After ${s.historyDays} day(s)" else if (s.keepHistory) "Never" else "On close") {
+        Group {
+        toggle(Icons.Filled.Lock, "Lock new downloads", "Lock switch starts on when you download", s.lockNew) { s.lockNew = it }
+        toggle(Icons.Filled.Wifi, "Download on Wi-Fi only", "Save mobile data", s.wifiOnly) { s.wifiOnly = it }
+        toggle(Icons.Filled.History, "Keep history", "Save history after the browser closes", s.keepHistory) { s.keepHistory = it }
+        row(Icons.Filled.Schedule, "Delete history", trailing = if (s.historyDays > 0) "After ${s.historyDays} day(s)" else if (s.keepHistory) "Never" else "On close") {
             s.historyDays = nextDays(s.historyDays); changed()
         }
-        row("Delete downloads", trailing = if (s.dlDays > 0) "After ${s.dlDays} day(s)" else "Never") {
+        row(Icons.Filled.Delete, "Delete downloads", trailing = if (s.dlDays > 0) "After ${s.dlDays} day(s)" else "Never") {
             s.dlDays = nextDays(s.dlDays); changed()
         }
+        }
         header("Advanced")
-        toggle("JavaScript", "Needed by most websites", s.js) { s.js = it }
-        row("Reset settings", "Locked files stay locked") { s.reset(); apply() }
-        row("About", "Hidex Private Browser, built on Android WebView") {}
+        Group {
+        toggle(Icons.Filled.Code, "JavaScript", "Needed by most websites", s.js) { s.js = it }
+        row(Icons.Filled.RestartAlt, "Reset settings", "Locked files stay locked") { s.reset(); apply() }
+        row(Icons.Filled.Info, "About", "Hidex Private Browser, built on Android WebView") {}
+        }
         Spacer(Modifier.height(24.dp))
     }
 }

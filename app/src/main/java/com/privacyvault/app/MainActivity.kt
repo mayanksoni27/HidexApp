@@ -8,6 +8,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -97,6 +99,8 @@ private fun AppRoot(c: AppContainer) {
         !unlocked -> if (disguise) 1 else 2
         else -> 3
     }
+    // Keeps the open screen while the vault is locked, so unlocking returns to it.
+    val screens = rememberSaveableStateHolder()
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Crossfade(targetState = state, label = "root") {
             when (it) {
@@ -104,7 +108,9 @@ private fun AppRoot(c: AppContainer) {
                 1 -> CalculatorScreen()
                 2 -> LockScreen()
                 else -> {
-                    VaultNavHost()
+                    // Read once: the flag is reset while this screen is still fading out after a lock.
+                    val space = remember { if (c.session.decoy.value) "decoy" else "real" }
+                    screens.SaveableStateProvider(space) { VaultNavHost() }
                     UpdatePrompt()
                 }
             }
