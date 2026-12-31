@@ -119,7 +119,6 @@ fun BrowserScreen(onBack: () -> Unit) {
         if (progress != null) { toast("Please wait, one download is already running"); return }
         progress = 0
         val agent = WebSettings.getDefaultUserAgent(ctx)
-        toast("Downloading… keep the browser open")
         scope.launch {
             val result = try {
                 downloadToVault(ctx, url, agent, referer, settings.wifiOnly, { progress = it }) { if (locked) lock.set(it, true) }
@@ -358,8 +357,14 @@ fun BrowserScreen(onBack: () -> Unit) {
                 val listed = streams.flatMap { (url, v) -> v.map { it.second }.filter { it != url } }.toSet()
                 referers = streams.flatMap { (url, v) -> v.map { it.second to (seen[url] ?: page) } }.toMap() +
                     files.associateWith { seen[it] ?: page }
-                sources = files.mapIndexed { i, url -> "Video ${i + 1} (${Uri.parse(url).lastPathSegment})" to url } +
-                    streams.filter { it.first !in listed }.flatMap { it.second }.distinctBy { it.second }
+                // Stream qualities when the page has them; plain video files only otherwise
+                val qualities = streams.filter { it.first !in listed }.flatMap { it.second }.distinctBy { it.second }
+                sources = qualities.ifEmpty {
+                    files.mapIndexed { i, url ->
+                        val type = if (Uri.parse(url).path.orEmpty().endsWith(".webm", true)) "WebM video" else "MP4 video"
+                        (if (files.size > 1) "$type ${i + 1}" else type) to url
+                    }
+                }
                 if (sources.isEmpty()) toast(error ?: "No downloadable video on this page")
             }
         }
@@ -369,24 +374,27 @@ fun BrowserScreen(onBack: () -> Unit) {
     val shortcutMenu: @Composable (Int) -> Unit = shortcutMenu@{ i ->
         val site = shortcuts.getOrNull(i) ?: return@shortcutMenu
         if (held == i) BackHandler { held = null }
+        // Rounded, plain-text menu; its colour follows the browser theme
+        MaterialTheme(shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(18.dp))) {
         DropdownMenu(
             expanded = held == i, onDismissRequest = { held = null },
+            modifier = Modifier.background(MaterialTheme.colorScheme.surfaceVariant).widthIn(min = 200.dp),
             properties = PopupProperties(focusable = false)
         ) {
             @Composable
-            fun item(icon: ImageVector, label: String, onClick: () -> Unit) = DropdownMenuItem(
-                leadingIcon = { Icon(icon, null) }, text = { Text(label) },
-                onClick = { held = null; onClick() }
+            fun item(label: String, onClick: () -> Unit) = DropdownMenuItem(
+                text = { Text(label) }, onClick = { held = null; onClick() }
             )
-            item(Icons.Filled.Add, "Add site") { editing = -1 }
-            item(Icons.Filled.Tab, "Open in new tab") { addTab(site.url) }
-            item(Icons.Filled.Edit, "Edit shortcut") { editing = i }
-            item(Icons.Filled.PushPin, "Pin to top") {
+            item("Add site") { editing = -1 }
+            item("Open in new tab") { addTab(site.url) }
+            item("Edit shortcut") { editing = i }
+            item("Pin to top") {
                 saveShortcuts(listOf(site) + shortcuts.filterIndexed { n, _ -> n != i })
             }
-            item(Icons.Filled.ContentCopy, "Copy link") { copy(site.url) }
-            item(Icons.Filled.Share, "Share") { share(site.url) }
-            item(Icons.Filled.Delete, "Delete") { saveShortcuts(shortcuts.filterIndexed { n, _ -> n != i }) }
+            item("Copy link") { copy(site.url) }
+            item("Share") { share(site.url) }
+            item("Delete") { saveShortcuts(shortcuts.filterIndexed { n, _ -> n != i }) }
+        }
         }
     }
 
@@ -544,22 +552,26 @@ fun BrowserScreen(onBack: () -> Unit) {
                         }
                     }
                     if (tab.loading && panel.isEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    // Round download button, only while the page is loading or playing a video file
-                    if (panel.isEmpty() && find == null && tab.media.isNotEmpty() && progress == null) {
-                        FloatingActionButton(
-                            onClick = { downloadVideo() }, shape = CircleShape,
-                            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
-                        ) { Icon(Icons.Filled.Download, "Download video") }
-                    }
-                    progress?.let { percent ->
+                    // Round download button in the theme's colours; turns into a progress ring while saving
+                    val percent = progress
+                    if (panel.isEmpty() && find == null && (tab.media.isNotEmpty() || percent != null)) {
                         Surface(
-                            Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp), tonalElevation = 6.dp, shadowElevation = 6.dp
+                            onClick = { if (percent == null) downloadVideo() },
+                            shape = CircleShape, shadowElevation = 8.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).size(60.dp)
+                                .semantics { contentDescription = "Download video" }
                         ) {
-                            Column(Modifier.padding(14.dp)) {
-                                Text(if (percent in 1..99) "Downloading $percent%" else "Downloading…")
-                                if (percent in 1..99) LinearProgressIndicator({ percent / 100f }, Modifier.fillMaxWidth().padding(top = 8.dp))
-                                else LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+                            Box(contentAlignment = Alignment.Center) {
+                                if (percent == null) Icon(Icons.Filled.Download, null, Modifier.size(30.dp))
+                                else {
+                                    val ring = Modifier.fillMaxSize().padding(5.dp)
+                                    if (percent in 1..99) {
+                                        CircularProgressIndicator({ percent / 100f }, ring, color = MaterialTheme.colorScheme.onPrimary)
+                                        Text("$percent%", style = MaterialTheme.typography.labelSmall)
+                                    } else CircularProgressIndicator(ring, color = MaterialTheme.colorScheme.onPrimary)
+                                }
                             }
                         }
                     }
