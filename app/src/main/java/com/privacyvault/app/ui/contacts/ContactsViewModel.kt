@@ -39,8 +39,8 @@ class ContactsViewModel(private val c: AppContainer) : ViewModel() {
         .combine(MutableStateFlow(Unit)) { list, _ -> list.sortedBy { it.name.lowercase() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun cycleView() {
-        c.prefs.setContactsView(if (c.prefs.contactsView.value == 0) 1 else 0)
+    fun setView(mode: Int) {
+        c.prefs.setContactsView(mode)
     }
 
     fun save(id: Long, name: String, phone: String, email: String) {

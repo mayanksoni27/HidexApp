@@ -79,6 +79,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.privacyvault.app.domain.PrivateContact
 import com.privacyvault.app.ui.components.EmptyState
 import com.privacyvault.app.ui.components.MessageEffect
+import com.privacyvault.app.ui.components.PickDialog
 import com.privacyvault.app.ui.components.SearchField
 import com.privacyvault.app.ui.components.VaultTopBar
 import com.privacyvault.app.ui.util.appViewModel
@@ -114,6 +115,8 @@ fun ContactsScreen(onBack: () -> Unit) {
     val query by vm.query.collectAsStateWithLifecycle()
     val onlyFav by vm.onlyFavorites.collectAsStateWithLifecycle()
     val mode by vm.viewMode.collectAsStateWithLifecycle()
+    var viewPopup by remember { mutableStateOf(false) }
+    if (viewPopup) PickDialog("View", listOf(0 to "Grid", 1 to "List"), mode, { vm.setView(it) }, { viewPopup = false })
     val message by vm.message.collectAsStateWithLifecycle()
     val pendingDelete by vm.pendingPhonebookDelete.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -215,7 +218,7 @@ fun ContactsScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             VaultTopBar("Private Contacts", onBack, actions = {
-                IconButton(onClick = { vm.cycleView() }) {
+                IconButton(onClick = { viewPopup = true }) {
                     Icon(if (mode == 0) Icons.Filled.ViewList else Icons.Filled.GridView, "Change view")
                 }
                 IconButton(onClick = { startImport() }) { Icon(Icons.Filled.PersonAdd, "Import from phonebook") }

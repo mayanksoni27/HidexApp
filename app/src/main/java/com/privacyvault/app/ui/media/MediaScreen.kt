@@ -96,6 +96,7 @@ import com.privacyvault.app.ui.components.BusyOverlay
 import com.privacyvault.app.ui.components.EmptyState
 import com.privacyvault.app.ui.components.MessageEffect
 import com.privacyvault.app.ui.components.OriginalsDeleteDialog
+import com.privacyvault.app.ui.components.PickDialog
 import com.privacyvault.app.ui.components.SearchField
 import com.privacyvault.app.ui.components.VaultThumb
 import com.privacyvault.app.ui.components.VaultTopBar
@@ -136,6 +137,7 @@ fun FileBrowserScreen(vm: FilesViewModel, title: String, onBack: () -> Unit, onO
     val pending by vm.pendingOriginals.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var sortMenu by remember { mutableStateOf(false) }
+    var viewPopup by remember { mutableStateOf(false) }
     var importMenu by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<VaultItem?>(null) }
     var renaming by remember { mutableStateOf<VaultItem?>(null) }
@@ -192,6 +194,13 @@ fun FileBrowserScreen(vm: FilesViewModel, title: String, onBack: () -> Unit, onO
     } else {
         if (mode == 0) 2 else 0
     }
+
+    if (viewPopup) PickDialog(
+        "View",
+        if (vm.isMedia) listOf(0 to "Small grid", 1 to "Medium grid", 2 to "Large grid", 3 to "List")
+        else listOf(0 to "Grid", 1 to "List"),
+        mode, { vm.setView(it) }, { viewPopup = false }
+    )
 
     fun click(item: VaultItem) {
         if (selecting) vm.toggleSelect(item.id)
@@ -256,7 +265,7 @@ fun FileBrowserScreen(vm: FilesViewModel, title: String, onBack: () -> Unit, onO
                             DropdownMenuItem(text = { Text("Record video (saved only in vault)") }, onClick = { camMenu = false; startCapture(true) })
                         }
                     }
-                    IconButton(onClick = { vm.cycleView() }) {
+                    IconButton(onClick = { viewPopup = true }) {
                         Icon(if (mode == listMode) Icons.Filled.ViewList else Icons.Filled.GridView, "Change view")
                     }
                     IconButton(onClick = { sortMenu = true }) { Icon(Icons.AutoMirrored.Filled.Sort, "Sort") }

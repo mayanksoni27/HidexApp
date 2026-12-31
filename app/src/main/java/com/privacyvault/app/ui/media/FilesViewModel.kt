@@ -93,9 +93,9 @@ open class FilesViewModel(private val c: AppContainer, private val category: Int
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun cycleView() {
-        if (isMedia) c.prefs.setMediaView((c.prefs.mediaView.value + 1) % 4)
-        else c.prefs.setDocsView((c.prefs.docsView.value + 1) % 2)
+    fun setView(mode: Int) {
+        if (isMedia) c.prefs.setMediaView(mode)
+        else c.prefs.setDocsView(mode)
     }
 
     // ---- selection ----

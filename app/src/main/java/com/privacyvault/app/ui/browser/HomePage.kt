@@ -21,6 +21,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -33,13 +35,14 @@ import kotlinx.coroutines.delay
 
 private const val COLUMNS = 4
 
-/** Home: shortcut card with any number of shortcuts. Hold and drag to move, hold and release for options. */
+/** Home: shortcut card with any number of shortcuts. Hold for a menu beside the icon; drag to move (the menu closes). */
 @Composable
 internal fun HomePage(
     theme: ThemeState,
     shortcuts: List<Site>,
     onOpen: (Site) -> Unit,
-    onHold: (Int) -> Unit,
+    onHold: (Int?) -> Unit,
+    holdMenu: @Composable (Int) -> Unit,
     onReorder: (List<Site>) -> Unit,
     onAdd: () -> Unit
 ) {
@@ -54,7 +57,7 @@ internal fun HomePage(
                 ShortcutGrid(
                     shortcuts, scroll, viewport,
                     textColor = if (theme.wall == 0) MaterialTheme.colorScheme.onSurface else Color.White,
-                    onOpen, onHold, onReorder, onAdd
+                    onOpen, onHold, holdMenu, onReorder, onAdd
                 )
             }
         }
@@ -68,7 +71,8 @@ private fun ShortcutGrid(
     viewport: Int,
     textColor: Color,
     onOpen: (Site) -> Unit,
-    onHold: (Int) -> Unit,
+    onHold: (Int?) -> Unit,
+    holdMenu: @Composable (Int) -> Unit,
     onReorder: (List<Site>) -> Unit,
     onAdd: () -> Unit
 ) {
@@ -87,6 +91,11 @@ private fun ShortcutGrid(
     var dragging by remember { mutableStateOf<String?>(null) }
     var dragAt by remember { mutableStateOf(Offset.Zero) }
     var moved by remember { mutableFloatStateOf(0f) }
+    var startAt by remember { mutableStateOf(Offset.Zero) }
+    var pulled by remember { mutableStateOf(Offset.Zero) }
+    val haptic = LocalHapticFeedback.current
+    // Finger wobble below this is not a drag
+    val slop = with(density) { 16.dp.toPx() }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cellW = constraints.maxWidth / COLUMNS
@@ -114,7 +123,7 @@ private fun ShortcutGrid(
                     y + cellH > viewport - edge * 0.3f -> 14f
                     else -> 0f
                 }
-                if (step != 0f && moved > 24f) {
+                if (step != 0f && moved > slop) {
                     val used = scroll.scrollBy(step)
                     dragAt += Offset(0f, used)
                     reorderTo(dragAt)
@@ -153,17 +162,22 @@ private fun ShortcutGrid(
                                         moved = 0f
                                         val at = slot(order.indexOfFirst { it.first == id })
                                         dragAt = Offset(at.x.toFloat(), at.y.toFloat())
+                                        startAt = dragAt
+                                        pulled = Offset.Zero
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        latestHold(shortcuts.indexOf(site))
                                     },
                                     onDrag = { change, amount ->
                                         change.consume()
                                         dragAt += amount
-                                        moved += amount.getDistance()
-                                        if (moved > 24f) reorderTo(dragAt)
+                                        pulled += amount
+                                        if (moved <= slop && pulled.getDistance() > slop) latestHold(null)
+                                        moved = maxOf(moved, pulled.getDistance())
+                                        if (moved > slop) reorderTo(dragAt)
                                     },
                                     onDragEnd = {
                                         dragging = null
-                                        if (moved <= 24f) latestHold(shortcuts.indexOf(site))
-                                        else latestReorder(order.map { it.second })
+                                        if (moved > slop) latestReorder(order.map { it.second })
                                     },
                                     onDragCancel = {
                                         dragging = null
@@ -174,6 +188,7 @@ private fun ShortcutGrid(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         SiteIcon(site)
+                        holdMenu(shortcuts.indexOf(site))
                         Text(
                             site.title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = textColor,
                             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)

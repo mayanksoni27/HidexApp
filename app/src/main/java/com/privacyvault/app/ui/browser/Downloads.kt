@@ -6,7 +6,6 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.util.Base64
-import android.webkit.CookieManager
 import android.webkit.URLUtil
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -39,8 +38,7 @@ import com.privacyvault.app.ui.util.findActivity
 import com.privacyvault.app.ui.util.formatSize
 import com.privacyvault.app.ui.util.vaultApp
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
+import kotlinx.coroutines.ensureActive
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
@@ -53,32 +51,58 @@ import kotlinx.coroutines.withContext
 private const val SPACE = 2
 
 /** File ko vault mein encrypted save karta hai. Sirf https. */
-internal suspend fun downloadToVault(ctx: Context, url: String, userAgent: String, wifiOnly: Boolean, onId: (String) -> Unit): String =
+internal suspend fun downloadToVault(
+    ctx: Context, url: String, userAgent: String, referer: String?, wifiOnly: Boolean,
+    onProgress: (Int) -> Unit, onId: (String) -> Unit
+): String =
     withContext(Dispatchers.IO) {
-        val host = Uri.parse(url).host.orEmpty()
         if (!url.startsWith("https://")) return@withContext "Only secure (https) files can be downloaded"
-        if (listOf("youtube.com", "youtu.be", "googlevideo.com").any { host == it || host.endsWith(".$it") })
+        if (isBlockedHost(url) || referer?.let { isBlockedHost(it) } == true)
             return@withContext "Downloading from YouTube is not supported"
         val net = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         if (wifiOnly && net.isActiveNetworkMetered) return@withContext "Connect to Wi-Fi to download"
         val dir = File(ctx.cacheDir, "dl").apply { mkdirs() }
         var file: File? = null
         try {
-            val conn = URL(url).openConnection() as HttpURLConnection
-            conn.setRequestProperty("User-Agent", userAgent)
-            CookieManager.getInstance().getCookie(url)?.let { conn.setRequestProperty("Cookie", it) }
-            if (conn.responseCode != 200) return@withContext "Download failed (${conn.responseCode})"
-            val name = URLUtil.guessFileName(url, conn.getHeaderField("Content-Disposition"), conn.contentType)
-            file = File(dir, name)
-            conn.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
-            val video = conn.contentType.orEmpty().startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".webm")
+            val name: String
+            val mime: String?
+            if (isPlaylist(url)) {
+                val joined = downloadHls(url, userAgent, referer, dir, onProgress)
+                file = joined
+                name = joined.name
+                mime = if (name.endsWith(".mp4")) "video/mp4" else "video/mp2t"
+            } else {
+                val conn = connect(url, userAgent, referer)
+                name = URLUtil.guessFileName(url, conn.getHeaderField("Content-Disposition"), conn.contentType)
+                val video = conn.contentType.orEmpty().startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".webm")
+                mime = if (!video) conn.contentType else if (name.endsWith(".webm")) "video/webm" else "video/mp4"
+                val target = File(dir, name)
+                file = target
+                val total = conn.contentLengthLong
+                conn.inputStream.use { input ->
+                    target.outputStream().use { out ->
+                        val buffer = ByteArray(64 * 1024)
+                        var read = 0L
+                        var shown = -1
+                        while (true) {
+                            ensureActive()
+                            val n = input.read(buffer)
+                            if (n < 0) break
+                            out.write(buffer, 0, n)
+                            read += n
+                            val percent = if (total > 0) (read * 100 / total).toInt() else 0
+                            if (percent != shown) { shown = percent; onProgress(percent) }
+                        }
+                    }
+                }
+            }
             val ok = ctx.vaultApp().container.repo.importUri(
-                Uri.fromFile(file), SPACE, if (video) Category.MEDIA else Category.DOCS,
-                name, if (video) "video/mp4" else conn.contentType, onId
+                Uri.fromFile(file), SPACE, if (mime.orEmpty().startsWith("video/")) Category.MEDIA else Category.DOCS,
+                name, mime, onId
             )
             if (ok) "Saved to Downloads: $name" else "Could not save the file"
         } catch (e: java.io.IOException) {
-            "Download failed"
+            "Download failed: ${e.message}"
         } finally {
             file?.delete()
         }
@@ -257,7 +281,7 @@ internal fun DownloadSheet(
                     Icon(Icons.Filled.Lock, null, tint = MaterialTheme.colorScheme.primary)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         Text(if (isFile) "Lock this file" else "Lock this video")
-                        Text("PIN or fingerprint to open", style = MaterialTheme.typography.bodySmall)
+                        Text("PIN or fingerprint needed, name stays hidden", style = MaterialTheme.typography.bodySmall)
                     }
                     Switch(locked, { locked = it })
                 }

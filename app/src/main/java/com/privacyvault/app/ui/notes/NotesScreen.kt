@@ -82,6 +82,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.privacyvault.app.domain.Note
 import com.privacyvault.app.ui.components.EmptyState
+import com.privacyvault.app.ui.components.PickDialog
 import com.privacyvault.app.ui.components.SearchField
 import com.privacyvault.app.ui.components.VaultTopBar
 import com.privacyvault.app.ui.util.appViewModel
@@ -105,6 +106,8 @@ fun NotesScreen(
     val query by vm.query.collectAsStateWithLifecycle()
     val sort by vm.sort.collectAsStateWithLifecycle()
     val mode by vm.viewMode.collectAsStateWithLifecycle()
+    var viewPopup by remember { mutableStateOf(false) }
+    if (viewPopup) PickDialog("View", listOf(0 to "Grid", 1 to "List"), mode, { vm.setView(it) }, { viewPopup = false })
     val notes = if (archive) archived else active
 
     var menu by remember { mutableStateOf(false) }
@@ -180,7 +183,7 @@ fun NotesScreen(
                         searching = !searching
                         if (!searching) vm.query.value = ""
                     }) { Icon(Icons.Filled.Search, "Search") }
-                    IconButton(onClick = { vm.cycleView() }) {
+                    IconButton(onClick = { viewPopup = true }) {
                         Icon(if (mode == 0) Icons.Filled.ViewList else Icons.Filled.GridView, "Change view")
                     }
                     Box {

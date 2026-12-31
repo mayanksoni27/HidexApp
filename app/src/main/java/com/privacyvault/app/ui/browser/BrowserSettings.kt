@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.privacyvault.app.ui.components.PickDialog
 
 internal class BrowserSettings(private val store: Store) {
     var engine by mutableStateOf(store.prefs.getString("engine", null)?.takeIf { it in ENGINES } ?: "Brave Search")
@@ -57,6 +58,7 @@ internal class BrowserSettings(private val store: Store) {
 @Composable
 internal fun SettingsPanel(s: BrowserSettings, apply: () -> Unit, clearData: () -> Unit, onThemes: () -> Unit) {
     var query by remember { mutableStateOf("") }
+    var popup by remember { mutableStateOf("") }
     fun changed() { s.save(); apply() }
     fun shows(label: String) = query.isBlank() || label.contains(query.trim(), true)
 
@@ -88,7 +90,30 @@ internal fun SettingsPanel(s: BrowserSettings, apply: () -> Unit, clearData: () 
         )
     }
 
-    fun nextDays(d: Int) = when (d) { 0 -> 1; 1 -> 7; 7 -> 30; else -> 0 }
+    fun days(none: String) = listOf(0 to none, 1 to "After 1 day", 7 to "After 7 days", 30 to "After 30 days")
+    val close = { popup = "" }
+    when (popup) {
+        "toolbar" -> PickDialog("Toolbar position", listOf(false to "Top", true to "Bottom"), s.bottomBar, { s.bottomBar = it; changed() }, close)
+        "text" -> PickDialog("Text size", listOf(75, 100, 125, 150).map { it to "$it%" }, s.textZoom, { s.textZoom = it; changed() }, close)
+        "tabs" -> PickDialog("Tab layout", listOf(true to "Grid", false to "List"), s.tabGrid, { s.tabGrid = it; changed() }, close)
+        "history" -> PickDialog("Delete history", days(if (s.keepHistory) "Never" else "On close"), s.historyDays, { s.historyDays = it; changed() }, close)
+        "downloads" -> PickDialog("Delete downloads", days("Never"), s.dlDays, { s.dlDays = it; changed() }, close)
+        "clear", "reset" -> {
+            val clear = popup == "clear"
+            AlertDialog(
+                onDismissRequest = close,
+                title = { Text(if (clear) "Clear browsing data?" else "Reset settings?") },
+                text = { Text(if (clear) "Cookies, cache and history will be cleared." else "All browser settings go back to default. Locked files stay locked.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        close()
+                        if (clear) clearData() else { s.reset(); apply() }
+                    }) { Text(if (clear) "Clear" else "Reset", color = MaterialTheme.colorScheme.error) }
+                },
+                dismissButton = { TextButton(onClick = close) { Text("Cancel") } }
+            )
+        }
+    }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text("Settings", Modifier.padding(16.dp), style = MaterialTheme.typography.headlineSmall)
@@ -112,20 +137,17 @@ internal fun SettingsPanel(s: BrowserSettings, apply: () -> Unit, clearData: () 
         header("Appearance")
         Group {
         row(Icons.Filled.Palette, "Themes", "Colours, wallpapers, your photo") { onThemes() }
-        row(Icons.Filled.VerticalAlignBottom, "Toolbar position", trailing = if (s.bottomBar) "Bottom" else "Top") { s.bottomBar = !s.bottomBar; changed() }
-        row(Icons.Filled.FormatSize, "Text size", "For web pages", "${s.textZoom}%") {
-            s.textZoom = when (s.textZoom) { 75 -> 100; 100 -> 125; 125 -> 150; else -> 75 }
-            changed()
-        }
-        row(Icons.Filled.GridView, "Tab layout", trailing = if (s.tabGrid) "Grid" else "List") { s.tabGrid = !s.tabGrid; changed() }
+        row(Icons.Filled.VerticalAlignBottom, "Toolbar position", trailing = if (s.bottomBar) "Bottom" else "Top") { popup = "toolbar" }
+        row(Icons.Filled.FormatSize, "Text size", "For web pages", "${s.textZoom}%") { popup = "text" }
+        row(Icons.Filled.GridView, "Tab layout", trailing = if (s.tabGrid) "Grid" else "List") { popup = "tabs" }
         }
         header("Privacy and security")
         Group {
-        toggle(Icons.Filled.Shield, "Block ads and trackers", "Basic list", s.blockAds) { s.blockAds = it }
+        toggle(Icons.Filled.Shield, "Block ads and trackers", "Large block list", s.blockAds) { s.blockAds = it }
         toggle(Icons.Filled.VerifiedUser, "Safe Browsing", "Warn about dangerous sites", s.safe) { s.safe = it }
         toggle(Icons.Filled.Cookie, "Third-party cookies", "Off is more private", s.thirdParty) { s.thirdParty = it }
         toggle(Icons.Filled.DeleteSweep, "Clear data on close", "Cookies, site data and cache", s.clearOnClose) { s.clearOnClose = it }
-        row(Icons.Filled.CleaningServices, "Clear browsing data now", "Cookies, cache and history") { clearData() }
+        row(Icons.Filled.CleaningServices, "Clear browsing data now", "Cookies, cache and history") { popup = "clear" }
         row(Icons.Filled.Lock, "Always protected", "HTTPS only, pop-ups blocked, camera, mic and location blocked for websites") {}
         }
         header("Downloads and history")
@@ -134,16 +156,16 @@ internal fun SettingsPanel(s: BrowserSettings, apply: () -> Unit, clearData: () 
         toggle(Icons.Filled.Wifi, "Download on Wi-Fi only", "Save mobile data", s.wifiOnly) { s.wifiOnly = it }
         toggle(Icons.Filled.History, "Keep history", "Save history after the browser closes", s.keepHistory) { s.keepHistory = it }
         row(Icons.Filled.Schedule, "Delete history", trailing = if (s.historyDays > 0) "After ${s.historyDays} day(s)" else if (s.keepHistory) "Never" else "On close") {
-            s.historyDays = nextDays(s.historyDays); changed()
+            popup = "history"
         }
         row(Icons.Filled.Delete, "Delete downloads", trailing = if (s.dlDays > 0) "After ${s.dlDays} day(s)" else "Never") {
-            s.dlDays = nextDays(s.dlDays); changed()
+            popup = "downloads"
         }
         }
         header("Advanced")
         Group {
         toggle(Icons.Filled.Code, "JavaScript", "Needed by most websites", s.js) { s.js = it }
-        row(Icons.Filled.RestartAlt, "Reset settings", "Locked files stay locked") { s.reset(); apply() }
+        row(Icons.Filled.RestartAlt, "Reset settings", "Locked files stay locked") { popup = "reset" }
         row(Icons.Filled.Info, "About", "Hidex Private Browser, built on Android WebView") {}
         }
         Spacer(Modifier.height(24.dp))

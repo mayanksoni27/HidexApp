@@ -36,8 +36,28 @@ private val AD_HOSTS = listOf(
     "propellerads.com", "adform.net", "moatads.com", "casalemedia.com", "smartadserver.com"
 )
 
+/** Large public list (StevenBlack/hosts, MIT) shipped in assets; filled by [loadAdList]. */
+@Volatile
+private var adList: Set<String> = emptySet()
+
+internal fun loadAdList(context: android.content.Context) {
+    if (adList.isNotEmpty()) return
+    adList = runCatching {
+        context.assets.open("adhosts.txt").bufferedReader().useLines { it.toHashSet() }
+    }.getOrDefault(emptySet())
+}
+
+/** True when the host or any parent domain is listed. */
 internal fun isAdHost(host: String?): Boolean =
-    host != null && AD_HOSTS.any { host == it || host.endsWith(".$it") }
+    host != null && generateSequence(host.lowercase()) { it.substringAfter('.', "").ifEmpty { null } }
+        .any { it in AD_HOSTS || it in adList }
+
+/** Hides the empty boxes that common ad slots leave behind. */
+internal const val HIDE_ADS_SCRIPT = "(function(){if(document.getElementById('hx-noads'))return;" +
+    "var s=document.createElement('style');s.id='hx-noads';" +
+    "s.textContent='ins.adsbygoogle,[id^=\\\"google_ads_\\\"],[id^=\\\"div-gpt-ad\\\"],iframe[src*=\\\"doubleclick.net\\\"]," +
+    ".ad-banner,.ad-container,.adsbox,[id^=\\\"taboola-\\\"],.OUTBRAIN{display:none!important}';" +
+    "(document.head||document.documentElement).appendChild(s)})()"
 
 internal fun toUrl(input: String, engine: String): String {
     val t = input.trim()

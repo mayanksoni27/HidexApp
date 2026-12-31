@@ -80,8 +80,8 @@ class NotesViewModel(private val c: AppContainer) : ViewModel() {
         .map { list -> list.filter { it.archived } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun cycleView() {
-        c.prefs.setNotesView(if (c.prefs.notesView.value == 0) 1 else 0)
+    fun setView(mode: Int) {
+        c.prefs.setNotesView(mode)
     }
 
     suspend fun get(id: Long): Note? = c.repo.getNote(id)

@@ -1,6 +1,8 @@
 package com.privacyvault.app.ui.browser
 
 import android.annotation.SuppressLint
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import android.app.Activity
 import android.content.*
 import android.net.Uri
@@ -9,6 +11,11 @@ import android.view.ViewGroup
 import android.webkit.*
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.window.PopupProperties
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.outlined.Home as HomeOutline
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -49,6 +56,8 @@ private class WebTab(val web: WebView) {
     var url by mutableStateOf("")
     var title by mutableStateOf("")
     var loading by mutableStateOf(false)
+    /** Video addresses seen on this page, with the Referer each was asked with. */
+    var media by mutableStateOf<Map<String, String?>>(emptyMap())
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -57,6 +66,7 @@ private class WebTab(val web: WebView) {
 fun BrowserScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val store = remember { Store(ctx) }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { loadAdList(ctx.applicationContext) } }
     val settings = remember { BrowserSettings(store) }
     val theme = remember { ThemeState(store) }
     val lock = remember { DownloadLock(store) }
@@ -102,11 +112,21 @@ fun BrowserScreen(onBack: () -> Unit) {
 
     fun toast(message: String) = Toast.makeText(ctx, message, Toast.LENGTH_SHORT).show()
 
-    fun download(url: String, locked: Boolean) {
+    var referers by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var progress by remember { mutableStateOf<Int?>(null) }
+
+    fun download(url: String, referer: String?, locked: Boolean) {
+        if (progress != null) { toast("Please wait, one download is already running"); return }
+        progress = 0
         val agent = WebSettings.getDefaultUserAgent(ctx)
         toast("Downloading… keep the browser open")
         scope.launch {
-            Toast.makeText(ctx, downloadToVault(ctx, url, agent, settings.wifiOnly) { if (locked) lock.set(it, true) }, Toast.LENGTH_LONG).show()
+            val result = try {
+                downloadToVault(ctx, url, agent, referer, settings.wifiOnly, { progress = it }) { if (locked) lock.set(it, true) }
+            } finally {
+                progress = null
+            }
+            Toast.makeText(ctx, result, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -147,20 +167,28 @@ fun BrowserScreen(onBack: () -> Unit) {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
                 request.url.scheme != "https"
 
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                if (settings.blockAds && !request.isForMainFrame && isAdHost(request.url.host))
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val address = request.url.toString()
+                if (isMediaUrl(address)) view.post {
+                    if (!isBlockedHost(tab.url) && tab.media.size < 12)
+                        tab.media = tab.media + (address to request.requestHeaders["Referer"])
+                }
+                return if (settings.blockAds && !request.isForMainFrame && isAdHost(request.url.host))
                     WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
                 else null
+            }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                 tab.url = if (url == "about:blank") "" else url
                 tab.title = ""
                 tab.loading = true
+                tab.media = emptyMap()
             }
 
             override fun onPageFinished(view: WebView, url: String) {
                 tab.loading = false
                 if (url == "about:blank") return
+                if (settings.blockAds) view.evaluateJavascript(HIDE_ADS_SCRIPT, null)
                 tab.title = view.title ?: url
                 val site = Site(tab.title, url)
                 history = (listOf(site) + history.filter { it.url != url }).take(200)
@@ -304,14 +332,61 @@ fun BrowserScreen(onBack: () -> Unit) {
     }
 
     fun downloadVideo() {
+        val page = tab.url
+        if (isBlockedHost(page)) { toast("Downloading from YouTube is not supported"); return }
+        val seen = tab.media
         val script = "(function(){var r=[];document.querySelectorAll('video').forEach(function(v){" +
-            "v.querySelectorAll('source').forEach(function(s){r.push([s.getAttribute('label')||s.getAttribute('size')||'Video',s.src])});" +
-            "if(v.currentSrc)r.push(['Playing now',v.currentSrc])});return r})()"
+            "v.querySelectorAll('source').forEach(function(s){r.push(s.src)});" +
+            "if(v.currentSrc)r.push(v.currentSrc)});return r})()"
         tab.web.evaluateJavascript(script) { json ->
             val a = runCatching { JSONArray(json) }.getOrNull() ?: JSONArray()
-            sources = List(a.length()) { a.getJSONArray(it).let { p -> p.getString(0) to p.getString(1) } }
-                .filter { it.second.startsWith("https://") }.distinctBy { it.second }
-            if (sources.isEmpty()) toast("No downloadable video on this page")
+            val onPage = List(a.length()) { a.getString(it) }.filter { it.startsWith("https://") && !isBlockedHost(it) }
+            val all = (onPage + seen.keys).distinct()
+            scope.launch {
+                val agent = WebSettings.getDefaultUserAgent(ctx)
+                val files = all.filter { !isPlaylist(it) }
+                var error: String? = null
+                val streams = all.filter { isPlaylist(it) }.map { url ->
+                    url to try {
+                        hlsVariants(url, agent, seen[url] ?: page)
+                    } catch (e: java.io.IOException) {
+                        error = e.message
+                        emptyList()
+                    }
+                }
+                // A quality playlist that its master already lists is not shown twice
+                val listed = streams.flatMap { (url, v) -> v.map { it.second }.filter { it != url } }.toSet()
+                referers = streams.flatMap { (url, v) -> v.map { it.second to (seen[url] ?: page) } }.toMap() +
+                    files.associateWith { seen[it] ?: page }
+                sources = files.mapIndexed { i, url -> "Video ${i + 1} (${Uri.parse(url).lastPathSegment})" to url } +
+                    streams.filter { it.first !in listed }.flatMap { it.second }.distinctBy { it.second }
+                if (sources.isEmpty()) toast(error ?: "No downloadable video on this page")
+            }
+        }
+    }
+
+    // Small menu that opens right beside the held shortcut
+    val shortcutMenu: @Composable (Int) -> Unit = shortcutMenu@{ i ->
+        val site = shortcuts.getOrNull(i) ?: return@shortcutMenu
+        if (held == i) BackHandler { held = null }
+        DropdownMenu(
+            expanded = held == i, onDismissRequest = { held = null },
+            properties = PopupProperties(focusable = false)
+        ) {
+            @Composable
+            fun item(icon: ImageVector, label: String, onClick: () -> Unit) = DropdownMenuItem(
+                leadingIcon = { Icon(icon, null) }, text = { Text(label) },
+                onClick = { held = null; onClick() }
+            )
+            item(Icons.Filled.Add, "Add site") { editing = -1 }
+            item(Icons.Filled.Tab, "Open in new tab") { addTab(site.url) }
+            item(Icons.Filled.Edit, "Edit shortcut") { editing = i }
+            item(Icons.Filled.PushPin, "Pin to top") {
+                saveShortcuts(listOf(site) + shortcuts.filterIndexed { n, _ -> n != i })
+            }
+            item(Icons.Filled.ContentCopy, "Copy link") { copy(site.url) }
+            item(Icons.Filled.Share, "Share") { share(site.url) }
+            item(Icons.Filled.Delete, "Delete") { saveShortcuts(shortcuts.filterIndexed { n, _ -> n != i }) }
         }
     }
 
@@ -368,10 +443,16 @@ fun BrowserScreen(onBack: () -> Unit) {
                     Column(Modifier.background(MaterialTheme.colorScheme.background).navigationBarsPadding()) {
                         if (settings.bottomBar) addressBar()
                         Row(Modifier.fillMaxWidth().padding(4.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                            IconButton(onClick = { goHome() }) { Icon(Icons.Filled.Home, "Home") }
+                            IconButton(onClick = { goHome() }) { Icon(Icons.Outlined.HomeOutline, "Home") }
                             IconButton(onClick = { panel = "Bookmarks" }) { Icon(Icons.Filled.BookmarkBorder, "Bookmarks") }
                             IconButton(onClick = { searching = true }) { Icon(Icons.Filled.Search, "Search") }
-                            TextButton(onClick = { panel = "Tabs" }) { Text("[${tabs.size}]") }
+                            IconButton(onClick = { panel = "Tabs" }) {
+                                Box(
+                                    Modifier.size(22.dp).border(2.dp, LocalContentColor.current, RoundedCornerShape(5.dp))
+                                        .semantics { contentDescription = "Tabs" },
+                                    contentAlignment = Alignment.Center
+                                ) { Text("${tabs.size}", style = MaterialTheme.typography.labelSmall) }
+                            }
                             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Menu") }
                         }
                     }
@@ -450,6 +531,7 @@ fun BrowserScreen(onBack: () -> Unit) {
                             theme, shortcuts,
                             onOpen = { open(it.url) },
                             onHold = { held = it },
+                            holdMenu = { i -> shortcutMenu(i) },
                             onReorder = { saveShortcuts(it) },
                             onAdd = { editing = -1 }
                         )
@@ -462,6 +544,25 @@ fun BrowserScreen(onBack: () -> Unit) {
                         }
                     }
                     if (tab.loading && panel.isEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    // Round download button, only while the page is loading or playing a video file
+                    if (panel.isEmpty() && find == null && tab.media.isNotEmpty() && progress == null) {
+                        FloatingActionButton(
+                            onClick = { downloadVideo() }, shape = CircleShape,
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
+                        ) { Icon(Icons.Filled.Download, "Download video") }
+                    }
+                    progress?.let { percent ->
+                        Surface(
+                            Modifier.align(Alignment.BottomCenter).padding(12.dp).fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp), tonalElevation = 6.dp, shadowElevation = 6.dp
+                        ) {
+                            Column(Modifier.padding(14.dp)) {
+                                Text(if (percent in 1..99) "Downloading $percent%" else "Downloading…")
+                                if (percent in 1..99) LinearProgressIndicator({ percent / 100f }, Modifier.fillMaxWidth().padding(top = 8.dp))
+                                else LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+                            }
+                        }
+                    }
                     find?.let { query ->
                         Surface(Modifier.fillMaxWidth().align(Alignment.BottomCenter)) {
                             Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -542,27 +643,6 @@ fun BrowserScreen(onBack: () -> Unit) {
             }
         }
 
-        val heldIndex = held
-        val heldSite = heldIndex?.let { shortcuts.getOrNull(it) }
-        if (heldIndex != null && heldSite != null) {
-            val i = heldIndex
-            val site = heldSite
-            ModalBottomSheet(onDismissRequest = { held = null }) {
-                Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 12.dp)) {
-                    Text(site.title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
-                    Group {
-                        action(Icons.Filled.Tab, "Open in new tab") { addTab(site.url) }
-                        action(Icons.Filled.Edit, "Edit name, address and logo") { editing = i }
-                        action(Icons.Filled.PushPin, "Pin to top") {
-                            saveShortcuts(listOf(site) + shortcuts.filterIndexed { n, _ -> n != i })
-                        }
-                        action(Icons.Filled.ContentCopy, "Copy link") { copy(site.url) }
-                        action(Icons.Filled.Share, "Share") { share(site.url) }
-                        action(Icons.Filled.Delete, "Delete") { saveShortcuts(shortcuts.filterIndexed { n, _ -> n != i }) }
-                    }
-                }
-            }
-        }
 
         editing?.let { i ->
             val old = shortcuts.getOrNull(i)
@@ -588,13 +668,13 @@ fun BrowserScreen(onBack: () -> Unit) {
             DownloadSheet(sources, settings.lockNew, onDismiss = { sources = emptyList() }) { url, locked ->
                 sources = emptyList()
                 // A locked download needs a PIN first.
-                if (locked && !lock.hasPin) pendingLocked = url else download(url, locked)
+                if (locked && !lock.hasPin) pendingLocked = url else download(url, referers[url], locked)
             }
         }
         pendingLocked?.let { url ->
             PinGate(lock, onCancel = { pendingLocked = null }) {
                 pendingLocked = null
-                download(url, true)
+                download(url, referers[url], true)
             }
         }
     }

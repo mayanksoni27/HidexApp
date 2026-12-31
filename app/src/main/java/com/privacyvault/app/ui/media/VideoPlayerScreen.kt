@@ -86,6 +86,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import com.privacyvault.app.ui.components.PickDialog
 import com.privacyvault.app.domain.Category
 import com.privacyvault.app.domain.VaultItem
 import com.privacyvault.app.ui.util.findActivity
@@ -155,6 +156,9 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit, space: Int? = null, hidden
     var orientIdx by remember { mutableIntStateOf(0) }
     var hud by remember { mutableStateOf<String?>(null) }
     var speedMenu by remember { mutableStateOf(false) }
+    var aspectMenu by remember { mutableStateOf(false) }
+    var zoomMenu by remember { mutableStateOf(false) }
+    var rotateMenu by remember { mutableStateOf(false) }
     var seeking by remember { mutableStateOf(false) }
     var boost by remember { mutableStateOf(false) } // finger held on the video = 2x speed
     val scope = rememberCoroutineScope()
@@ -213,8 +217,9 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit, space: Int? = null, hidden
             else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
-    LaunchedEffect(showControls, isPlaying) {
-        if (showControls && isPlaying) {
+    val menuOpen = speedMenu || aspectMenu || zoomMenu || rotateMenu
+    LaunchedEffect(showControls, isPlaying, menuOpen) {
+        if (showControls && isPlaying && !menuOpen) {
             delay(3500)
             showControls = false
         }
@@ -411,10 +416,12 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit, space: Int? = null, hidden
                                 }
                             }
                         }
-                        IconButton(onClick = {
-                            orientIdx++
-                            hud = when (orientIdx % 3) { 1 -> "Landscape"; 2 -> "Portrait"; else -> "Auto-rotate" }
-                        }) { Icon(Icons.Outlined.ScreenRotation, "Rotate screen", tint = Color.White, modifier = Modifier.size(28.dp)) }
+                        Box {
+                            IconButton(onClick = { rotateMenu = true }) {
+                                Icon(Icons.Outlined.ScreenRotation, "Rotate screen", tint = Color.White, modifier = Modifier.size(28.dp))
+                            }
+                            if (rotateMenu) PickDialog("Rotate screen", listOf("Auto-rotate", "Landscape", "Portrait").mapIndexed { i, l -> i to l }, orientIdx % 3, { orientIdx = it; hud = listOf("Auto-rotate", "Landscape", "Portrait")[it] }, { rotateMenu = false })
+                        }
                     }
                 }
                 Slider(
@@ -435,15 +442,18 @@ fun VideoPlayerScreen(id: String, onBack: () -> Unit, space: Int? = null, hidden
                     IconButton(onClick = { locked = true; showControls = false; hud = "Controls locked" }) {
                         Icon(Icons.Outlined.Lock, "Lock controls", tint = Color.White, modifier = Modifier.size(28.dp))
                     }
-                    IconButton(onClick = {
-                        resizeIdx = (resizeIdx + 1) % RESIZE_MODES.size
-                        hud = RESIZE_LABELS[resizeIdx]
-                    }) { Icon(Icons.Outlined.AspectRatio, "Aspect ratio", tint = Color.White, modifier = Modifier.size(28.dp)) }
-                    IconButton(onClick = {
-                        val i = ZOOM_STEPS.indexOfFirst { it >= zoom - 0.01f }.let { if (it < 0) 0 else it }
-                        zoom = ZOOM_STEPS[(i + 1) % ZOOM_STEPS.size]
-                        hud = "Zoom ${zoom}x"
-                    }) { Icon(Icons.Outlined.ZoomIn, "Zoom", tint = Color.White, modifier = Modifier.size(28.dp)) }
+                    Box {
+                        IconButton(onClick = { aspectMenu = true }) {
+                            Icon(Icons.Outlined.AspectRatio, "Aspect ratio", tint = Color.White, modifier = Modifier.size(28.dp))
+                        }
+                        if (aspectMenu) PickDialog("Aspect ratio", RESIZE_LABELS.indices.map { it to RESIZE_LABELS[it] }, resizeIdx, { resizeIdx = it; hud = RESIZE_LABELS[it] }, { aspectMenu = false })
+                    }
+                    Box {
+                        IconButton(onClick = { zoomMenu = true }) {
+                            Icon(Icons.Outlined.ZoomIn, "Zoom", tint = Color.White, modifier = Modifier.size(28.dp))
+                        }
+                        if (zoomMenu) PickDialog("Zoom", ZOOM_STEPS.map { it to "${it}x" }, zoom, { zoom = it; hud = "Zoom ${it}x" }, { zoomMenu = false })
+                    }
                     IconButton(onClick = { loop = !loop; hud = if (loop) "Repeat on" else "Repeat off" }) {
                         Icon(
                             if (loop) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat, "Repeat",
