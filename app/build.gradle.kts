@@ -13,8 +13,8 @@ android {
         applicationId = "com.privacyvault.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.7.7"
+        versionCode = 14
+        versionName = "1.7.8"
     }
 
     // Release signing: the keystore comes from GitHub Secrets (see README). Without it we fall back to the debug key,
